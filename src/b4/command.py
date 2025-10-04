@@ -122,6 +122,13 @@ def cmd_am_common_opts(sp: argparse.ArgumentParser) -> None:
         help='Do not add any trailers from follow-up messages',
     )
     sp.add_argument(
+        '-e',
+        '--extra-trailers',
+        dest='extratrailers',
+        default=None,
+        help='File containing extra trailers to apply to all patches',
+    )
+    sp.add_argument(
         '-s',
         '--add-my-sob',
         dest='addmysob',
