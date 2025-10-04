@@ -130,6 +130,14 @@ The following flags are common to both commands:
   This tells b4 to ignore any follow-up trailers and just save the
   patches as sent by the contributor.
 
+``-e EXTRATRAILERS, --extra-trailers EXTRATRAILERS``
+  Specifies a file containing trailers that will be processed as if they
+  came from a follow-up message on lore for every patch in the series
+  (or for the cover letter, equivalently). This is useful for adding
+  trailers that apply to all patches, such as CI test results or
+  automated review tags. The file should contain one or more trailers in
+  the standard Git trailer format (e.g., ``Tested-by: CI Bot <ci@example.org>``).
+
 ``-s, --add-my-sob``
   Applies your own ``Signed-off-by:`` trailer to every commit.
 
