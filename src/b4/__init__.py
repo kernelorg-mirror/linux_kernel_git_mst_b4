@@ -1650,7 +1650,9 @@ class LoreMessage:
     pw_ci_status: Optional[str]
     local_ci_status: Optional[List[Tuple[str, str]]]
 
-    def __init__(self, msg: EmailMessage) -> None:
+    skip_trailer_validation: bool
+
+    def __init__(self, msg: EmailMessage, skip_trailer_validation: bool = False) -> None:
         self.msg = msg
 
         # set some defaults
@@ -1672,6 +1674,7 @@ class LoreMessage:
         self.pr_remote_tip_commit = None
         self.pw_ci_status = None
         self.local_ci_status = None
+        self.skip_trailer_validation = skip_trailer_validation
 
         msgid = LoreMessage.get_clean_msgid(self.msg)
         if not msgid:
@@ -1794,7 +1797,8 @@ class LoreMessage:
         for ltr in self.trailers:
             logger.debug('Examining: %s', ltr.as_string())
             ltr.lmsg = self
-            if sloppy or ltr.type != 'person' or ltr.addr is None:
+            if (self.skip_trailer_validation or
+                    sloppy or ltr.type != 'person' or ltr.addr is None):
                 trailers.append(ltr)
                 continue
 
