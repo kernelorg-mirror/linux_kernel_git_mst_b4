@@ -204,14 +204,16 @@ class LoreMailbox:
     trailer_map: defaultdict[str, List['LoreMessage']]
     followups: List['LoreMessage']
     unknowns: List['LoreMessage']
+    use_reply_to_lists: List[str]
 
-    def __init__(self) -> None:
+    def __init__(self, use_reply_to_lists: Optional[List[str]] = None) -> None:
         self.msgid_map = dict()
         self.series = dict()
         self.covers = dict()
         self.trailer_map = defaultdict(list)
         self.followups = list()
         self.unknowns = list()
+        self.use_reply_to_lists = use_reply_to_lists or []
 
     def __repr__(self) -> str:
         out = list()
@@ -513,7 +515,7 @@ class LoreMailbox:
             logger.debug('Already have a message with this msgid, skipping %s', msgid)
             return
 
-        lmsg = LoreMessage(msg)
+        lmsg = LoreMessage(msg, use_reply_to_lists=self.use_reply_to_lists)
         logger.debug('Looking at: %s', lmsg.full_subject)
 
         if msgid:
@@ -1658,7 +1660,8 @@ class LoreMessage:
 
     skip_trailer_validation: bool
 
-    def __init__(self, msg: EmailMessage, skip_trailer_validation: bool = False) -> None:
+    def __init__(self, msg: EmailMessage, skip_trailer_validation: bool = False,
+                 use_reply_to_lists: Optional[List[str]] = None) -> None:
         self.msg = msg
 
         # set some defaults
@@ -1681,6 +1684,7 @@ class LoreMessage:
         self.pw_ci_status = None
         self.local_ci_status = None
         self.skip_trailer_validation = skip_trailer_validation
+        self.use_reply_to_lists = use_reply_to_lists or []
 
         msgid = LoreMessage.get_clean_msgid(self.msg)
         if not msgid:
@@ -1733,6 +1737,29 @@ class LoreMessage:
         except IndexError:
             self.fromname = ''
             self.fromemail = ''
+
+        self.replytoname = ''
+        self.replytoemail = ''
+        try:
+            replytodata = email.utils.getaddresses([LoreMessage.clean_header(str(x))
+                                                    for x in self.msg.get_all('reply-to', [])])[0]
+            self.replytoname = replytodata[0]
+            self.replytoemail = replytodata[1]
+            if not len(self.replytoname.strip()):
+                self.replytoname = self.replytoemail
+        except IndexError:
+            pass
+
+        if self.use_reply_to_lists:
+            for list_addr in self.use_reply_to_lists:
+                if self.fromemail.lower() == list_addr.lower():
+                    if not self.replytoemail:
+                        logger.critical('FATAL: From matches list %s but Reply-To header is missing', list_addr)
+                        sys.exit(1)
+                    logger.debug('From matches list %s, using Reply-To: %s', list_addr, self.replytoemail)
+                    self.fromname = self.replytoname
+                    self.fromemail = self.replytoemail
+                    break
 
         msgdate = self.msg.get('Date')
         if msgdate:
@@ -3215,7 +3242,7 @@ class LoreMessage:
 
         # Remove anything cut off by scissors
         mi_msg = EmailMessage()
-        mi_msg['From'] = LoreMessage.clean_header(self.msg['From'])
+        mi_msg['From'] = format_addrs([(self.fromname, self.fromemail)])
         mi_msg['Date'] = LoreMessage.clean_header(self.msg['Date'])
         mi_msg['Subject'] = LoreMessage.clean_header(self.msg['Subject'])
         mi_msg.set_payload(self.body, charset='utf-8')

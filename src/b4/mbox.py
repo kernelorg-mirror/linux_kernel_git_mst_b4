@@ -170,7 +170,11 @@ def make_am(msgs: List[EmailMessage], cmdargs: argparse.Namespace, msgid: str) -
     wantver = cmdargs.wantver
     count = len(msgs)
     logger.info('Analyzing %s messages in the thread', count)
-    lmbx = b4.LoreMailbox()
+    use_reply_to_lists = None
+    if hasattr(cmdargs, 'usereplytolist') and cmdargs.usereplytolist:
+        use_reply_to_lists = [x.strip() for x in cmdargs.usereplytolist.split(',')]
+        logger.debug('Using Reply-To for lists: %s', use_reply_to_lists)
+    lmbx = b4.LoreMailbox(use_reply_to_lists=use_reply_to_lists)
     # Go through the mbox once to populate base series
     load_codereview = True
     for msg in msgs:
@@ -214,7 +218,7 @@ def make_am(msgs: List[EmailMessage], cmdargs: argparse.Namespace, msgid: str) -
                     '         This mode ignores any follow-up trailers, use with caution'
                 )
                 # Throw out lmbx and only use these
-                lmbx = b4.LoreMailbox()
+                lmbx = b4.LoreMailbox(use_reply_to_lists=use_reply_to_lists)
                 load_codereview = False
                 for xmsg in xpatches:
                     lmbx.add_message(xmsg)
