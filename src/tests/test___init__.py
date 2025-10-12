@@ -331,6 +331,44 @@ def test_extra_trailers(sampledir: str, tmp_path: pathlib.Path) -> None:
         assert ifh.getvalue().decode() == fh.read()
 
 
+def test_extra_trailers_chained(sampledir: str, tmp_path: pathlib.Path) -> None:
+    lmbx = b4.LoreMailbox()
+    for msg in b4.get_msgs_from_mailbox_or_maildir(f'{sampledir}/trailers-chained-series.mbox'):
+        lmbx.add_message(msg)
+
+    extratrailers_file = f'{sampledir}/trailers-followup-single-extratrailers.txt'
+    with open(extratrailers_file, 'r', encoding='utf-8') as fh:
+        trailer_content = fh.read()
+
+    target_msgids = []
+    if lmbx.covers:
+        latest_rev = max(lmbx.covers.keys())
+        target_msgids.append(lmbx.covers[latest_rev].msgid)
+    elif lmbx.series:
+        latest_rev = max(lmbx.series.keys())
+        for patch in lmbx.series[latest_rev].patches:
+            if patch is not None:
+                target_msgids.append(patch.msgid)
+
+    for idx, target_msgid in enumerate(target_msgids):
+        fake_msg = email.message.EmailMessage()
+        fake_msg.set_payload(trailer_content, charset='utf-8')
+        fake_msg['Message-ID'] = f'<b4-extra-trailers-{idx}@localhost>'
+        fake_msg['Subject'] = 'Re: '
+        fake_msg['In-Reply-To'] = f'<{target_msgid}>'
+
+        lmsg = b4.LoreMessage(fake_msg, skip_trailer_validation=True)
+        lmbx.followups.append(lmsg)
+
+    lser = lmbx.get_series()
+    assert lser is not None
+    amsgs = lser.get_am_ready()
+    ifh = io.BytesIO()
+    b4.save_git_am_mbox(amsgs, ifh)
+    with open(f'{sampledir}/trailers-chained-series-ref-extratrailers.txt', 'r') as fh:
+        assert ifh.getvalue().decode() == fh.read()
+
+
 @pytest.mark.parametrize(
     'hval,verify,tr',
     [
