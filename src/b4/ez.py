@@ -1216,6 +1216,10 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     msgid = None
     end = b4.git_revparse_obj('HEAD')
     limit_committer: Optional[str] = str(usercfg['email'])
+
+    # If -b/--by-message-id is set, ignore owner/committer and fetch by Message-ID from commits
+    if cmdargs.by_message_id:
+        limit_committer = None
     # If we are in an b4-prep branch, we start from the beginning of the series
     in_prep_branch = is_prep_branch()
     if in_prep_branch:
@@ -1246,6 +1250,25 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 'CRITICAL: Could not resolve %s to a git commit', cmdargs.since_commit
             )
             sys.exit(1)
+
+    elif cmdargs.by_message_id:
+        # When using -b/--by-message-id, find commits since upstream or --since
+        # Get upstream branch
+        gitargs = ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}']
+        lines = b4.git_get_command_lines(None, gitargs)
+        if lines:
+            upstream = lines[0]
+            logger.info('Using commits since upstream: %s', upstream)
+            start = upstream
+        else:
+            # No upstream configured, use --since
+            logger.info('No upstream branch found, using --since=%s', cmdargs.since)
+            gitargs = ['log', '--max-count=1', '--format=%H', '--since', cmdargs.since]
+            lines = b4.git_get_command_lines(None, gitargs)
+            if not lines:
+                logger.critical('CRITICAL: could not find any commits, try changing --since')
+                sys.exit(1)
+            start = f'{lines[0]}~1'
 
     else:
         # Find the most recent commit where we're not the committer
@@ -1299,7 +1322,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 'Commit %s has non-single parent, stopping: %s', commit, parents
             )
             break
-        if committer_email != limit_committer and not in_prep_branch:
+        if committer_email != limit_committer and not in_prep_branch and not cmdargs.by_message_id:
             logger.debug('Commit %s is not by %s, stopping', commit, committer_email)
             break
         first_to_update = commit
@@ -1344,6 +1367,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
 
     commit_map: Dict[str, b4.LoreMessage] = dict()
     by_patchid: Dict[str, str] = dict()
+    by_msgid: Dict[str, str] = dict()
     for lmsg in bbox.series[1].patches:
         if lmsg is None or lmsg.git_patch_id is None:
             logger.debug(
@@ -1351,11 +1375,66 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 lmsg.subject if lmsg else 'unknown message',
             )
             continue
-        by_patchid[lmsg.git_patch_id] = lmsg.msgid
-        commit_map[lmsg.msgid] = lmsg
+        # If -b is set, match by Message-ID in commit log instead of patch-id
+        if cmdargs.by_message_id:
+            # Extract Message-Id from commit message
+            commit_msg = lmsg.body
+            for line in commit_msg.split('\n'):
+                if line.lower().startswith('message-id:'):
+                    # Extract the message-id value
+                    email_msgid = line.split(':', 1)[1].strip().strip('<>')
+                    by_msgid[email_msgid] = lmsg.msgid
+                    commit_map[lmsg.msgid] = lmsg
+                    logger.debug('Mapped commit %s to email Message-ID: %s', lmsg.msgid[:12], email_msgid)
+                    break
+        else:
+            # Default behavior: match by patch-id
+            by_patchid[lmsg.git_patch_id] = lmsg.msgid
+            commit_map[lmsg.msgid] = lmsg
 
     list_msgs = list()
-    if tracking and b4.can_network:
+    
+    # If -b/--by-message-id is set, extract Message-IDs from commits and fetch those threads
+    if cmdargs.by_message_id:
+        logger.info('Extracting Message-ID trailers from commits...')
+        msgids_to_fetch: Set[str] = set()
+        
+        # Get all commits in the range
+        gitargs = ['log', '--format=%H', f'{start}..{end}']
+        commit_lines = b4.git_get_command_lines(None, gitargs)
+        
+        for commit_hash in commit_lines:
+            # Get the commit message
+            gitargs = ['log', '--format=%B', '-1', commit_hash]
+            lines = b4.git_get_command_lines(None, gitargs)
+            commit_msg = '\n'.join(lines)
+            
+            # Extract Message-ID trailer (case insensitive)
+            for line in commit_msg.split('\n'):
+                if line.lower().startswith('message-id:'):
+                    # Extract the message-id value
+                    email_msgid = line.split(':', 1)[1].strip().strip('<>')
+                    msgids_to_fetch.add(email_msgid)
+                    logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
+                    break
+        
+        if not msgids_to_fetch:
+            logger.critical('CRITICAL: No Message-ID trailers found in commits')
+            sys.exit(1)
+        
+        logger.info('Found %s Message-ID(s) to fetch from lore', len(msgids_to_fetch))
+        
+        # Fetch each message thread from lore
+        for mid in msgids_to_fetch:
+            logger.info('Fetching thread for Message-ID: %s', mid)
+            if b4.can_network:
+                tmsgs = b4.get_pi_thread_by_msgid(mid, nocache=cmdargs.nocache)
+                if tmsgs:
+                    list_msgs += tmsgs
+                else:
+                    logger.warning('WARNING: Could not fetch thread for Message-ID: %s', mid)
+    
+    elif tracking and b4.can_network:
         changeid = tracking['series'].get('change-id')
         logger.info('Checking change-id "%s"', changeid)
         query = f'"change-id: {changeid}"'
@@ -1363,7 +1442,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         if smsgs is not None:
             list_msgs += smsgs
 
-    if msgid or cmdargs.localmbox:
+    if (msgid or cmdargs.localmbox) and not cmdargs.by_message_id:
         if msgid:
             cmdargs.msgid = msgid
         try:
@@ -1375,27 +1454,47 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             list_msgs += tmsgs
 
     mismatches: Set[Tuple[str, str, str, str]] = set()
-    patchid_map = b4.map_codereview_trailers(list_msgs)
-    for patchid, llmsgs in patchid_map.items():
-        if patchid not in by_patchid:
-            logger.debug(
-                'Skipping patch-id %s: not found in the current series', patchid
-            )
-            logger.debug('Ignoring follow-ups: %s', [x.subject for x in llmsgs])
-            continue
-        for llmsg in llmsgs:
+
+    if cmdargs.by_message_id:
+        for msg in list_msgs:
+            email_msgid = b4.LoreMessage.get_clean_msgid(msg)
+            if email_msgid not in by_msgid:
+                logger.debug(
+                    'Skipping message-id %s: not found in commit messages', email_msgid
+                )
+                continue
+            llmsg = b4.LoreMessage(msg)
             ltrailers, lmismatches = llmsg.get_trailers(sloppy=cmdargs.sloppytrailers)
             for ltr in lmismatches:
                 mismatches.add((ltr.name, ltr.value, llmsg.fromname, llmsg.fromemail))
-            commit = by_patchid[patchid]
+            commit = by_msgid[email_msgid]
             lmsg = commit_map[commit]
             logger.debug(
                 'Adding %s to %s', [x.as_string() for x in ltrailers], lmsg.msgid
             )
             lmsg.followup_trailers += ltrailers
+    else:
+        patchid_map = b4.map_codereview_trailers(list_msgs)
+        for patchid, llmsgs in patchid_map.items():
+            if patchid not in by_patchid:
+                logger.debug(
+                    'Skipping patch-id %s: not found in the current series', patchid
+                )
+                logger.debug('Ignoring follow-ups: %s', [x.subject for x in llmsgs])
+                continue
+            for llmsg in llmsgs:
+                ltrailers, lmismatches = llmsg.get_trailers(sloppy=cmdargs.sloppytrailers)
+                for ltr in lmismatches:
+                    mismatches.add((ltr.name, ltr.value, llmsg.fromname, llmsg.fromemail))
+                commit = by_patchid[patchid]
+                lmsg = commit_map[commit]
+                logger.debug(
+                    'Adding %s to %s', [x.as_string() for x in ltrailers], lmsg.msgid
+                )
+                lmsg.followup_trailers += ltrailers
 
-    if msgid or tracking:
-        logger.debug('Will query by change-id')
+    if msgid or tracking or cmdargs.by_message_id:
+        logger.debug('Will query by change-id or message-id')
         codereview_trailers = False
     else:
         codereview_trailers = True

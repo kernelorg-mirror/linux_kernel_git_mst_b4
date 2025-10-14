@@ -1028,6 +1028,14 @@ def setup_parser() -> argparse.ArgumentParser:
         metavar='COMMITISH',
         help='Look for any new trailers for commits starting with this one',
     )
+    sp_trl.add_argument(
+        '-b',
+        '--by-message-id',
+        dest='by_message_id',
+        action='store_true',
+        default=False,
+        help='Extract Message-ID trailers from commits and fetch those threads from lore (ignores committer/owner)',
+    )
     cmd_retrieval_common_opts(sp_trl)
     sp_trl.set_defaults(func=cmd_trailers)
 
