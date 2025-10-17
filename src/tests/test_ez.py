@@ -111,6 +111,17 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             None,
             ['--add-message-id'],
         ),
+        # Test matching by Link format with -b flag (extracts from commits and fetches)
+        (
+            'trailers-by-link-format',
+            None,
+            None,
+            ['-b'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-by-link-format-ref',
+            None,
+            [],
+        ),
     ],
 )
 def test_trailers(
