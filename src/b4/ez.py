@@ -1388,6 +1388,13 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                     commit_map[lmsg.msgid] = lmsg
                     logger.debug('Mapped commit %s to email Message-ID: %s', lmsg.msgid[:12], email_msgid)
                     break
+                elif (match := re.match(r'^link:\s*https://patch\.msgid\.link/([^>\s]+)', line, re.IGNORECASE)):
+                    # Extract message-id from Link: https://patch.msgid.link/msgid
+                    email_msgid = match.group(1)
+                    by_msgid[email_msgid] = lmsg.msgid
+                    commit_map[lmsg.msgid] = lmsg
+                    logger.debug('Mapped commit %s to Link Message-ID: %s', lmsg.msgid[:12], email_msgid)
+                    break
         else:
             # Default behavior: match by patch-id
             by_patchid[lmsg.git_patch_id] = lmsg.msgid
@@ -1423,10 +1430,15 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             
             # Extract Message-ID trailer (case insensitive)
             for line in commit_msg.split('\n'):
+                email_msgid = None
                 if line.lower().startswith('message-id:'):
                     # Extract the message-id value
                     email_msgid = line.split(':', 1)[1].strip().strip('<>')
-                    
+                elif (match := re.match(r'^link:\s*https://patch\.msgid\.link/([^>\s]+)', line, re.IGNORECASE)):
+                    # Extract message-id from Link: https://patch.msgid.link/msgid
+                    email_msgid = match.group(1)
+
+                if email_msgid:
                     # If filtering by msgid, only include matching commits
                     if filter_msgid:
                         if email_msgid == filter_msgid:
