@@ -1210,6 +1210,11 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         logger.critical('CRITICAL: Please set your user.name and user.email')
         sys.exit(1)
 
+    config = b4.get_main_config()
+    # Handle -i/--add-message-id flag like b4 am does
+    if hasattr(cmdargs, 'addmsgid') and cmdargs.addmsgid:
+        config['linktrailermask'] = 'Message-ID: <%s>'
+
     ignore_commits = None
     tracking = None
     cover = None

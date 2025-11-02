@@ -43,3 +43,8 @@ Command flags
   or branch HEAD) where you are the committer, and then queries the
   public-inbox server for matching patch-ids. Pulls in any code-review
   trailers received for the matching patches.
+
+``-i, --add-message-id``
+  Adds a ``Message-ID:`` trailer with the Message-ID of the retrieved
+  message to every updated commit. This is useful for tracking the original
+  message-id from lore where the patch was discussed.
