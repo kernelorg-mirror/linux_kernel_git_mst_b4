@@ -1028,7 +1028,8 @@ def setup_parser() -> argparse.ArgumentParser:
         metavar='COMMITISH',
         help='Look for any new trailers for commits starting with this one',
     )
-    sp_trl.add_argument(
+    sp_trl_msgid_group = sp_trl.add_mutually_exclusive_group()
+    sp_trl_msgid_group.add_argument(
         '-b',
         '--by-message-id',
         dest='by_message_id',
@@ -1037,7 +1038,7 @@ def setup_parser() -> argparse.ArgumentParser:
         help='Extract Message-ID trailers from commits and fetch those threads from lore (ignores committer/owner). '
         'Can be combined with msgid to filter to only commits with that specific Message-ID.',
     )
-    sp_trl.add_argument(
+    sp_trl_msgid_group.add_argument(
         '-i',
         '--add-message-id',
         dest='addmsgid',

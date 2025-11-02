@@ -44,7 +44,15 @@ Command flags
   public-inbox server for matching patch-ids. Pulls in any code-review
   trailers received for the matching patches.
 
+``-b, --by-message-id``
+  Extract Message-ID trailers from commits and fetch those threads from lore
+  (ignores committer/owner). This allows you to fetch trailers for patches that
+  were committed by someone else but contain Message-ID trailers in the commit
+  messages. Can be combined with msgid to filter to only commits with that
+  specific Message-ID. Cannot be used together with ``-i``.
+
 ``-i, --add-message-id``
   Adds a ``Message-ID:`` trailer with the Message-ID of the retrieved
   message to every updated commit. This is useful for tracking the original
-  message-id from lore where the patch was discussed.
+  message-id from lore where the patch was discussed. Cannot be used together
+  with ``-b``.
