@@ -2,7 +2,7 @@ From mboxrd@git Thu Jan  1 00:00:00 1970
 From: qemu-devel@nongnu.org
 Reply-To: Alice Author <alice@example.com>
 Date: Mon, 01 Jan 2024 12:00:00 +0000
-Subject: [PATCH] Fix important bug
+Subject: [PATCH 1/2] Fix important bug
 Message-Id: <patch1@example.com>
 To: list@example.org
 
@@ -24,9 +24,34 @@ index 1234567..abcdefg 100644
 2.39.0
 
 From mboxrd@git Thu Jan  1 00:00:00 1970
-From: Bob Reviewer <bob@example.com>
+From: another-list@example.org
+Reply-To: Bob Developer <bob@example.com>
+Date: Mon, 01 Jan 2024 12:15:00 +0000
+Subject: [PATCH 2/2] Add documentation
+Message-Id: <patch2@example.com>
+To: list@example.org
+
+This patch adds documentation.
+
+Signed-off-by: Bob Developer <bob@example.com>
+---
+ docs.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs.txt b/docs.txt
+index 1234567..abcdefg 100644
+--- a/docs.txt
++++ b/docs.txt
+@@ -1 +1,2 @@
+ original docs
++new docs
+--
+2.39.0
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Carol Reviewer <carol@example.com>
 Date: Mon, 01 Jan 2024 12:30:00 +0000
-Subject: Re: [PATCH] Fix important bug
+Subject: Re: [PATCH 1/2] Fix important bug
 Message-Id: <reply1@example.com>
 In-Reply-To: <patch1@example.com>
 References: <patch1@example.com>
@@ -34,4 +59,4 @@ To: qemu-devel@nongnu.org
 
 Looks good to me!
 
-Reviewed-by: Bob Reviewer <bob@example.com>
+Reviewed-by: Carol Reviewer <carol@example.com>

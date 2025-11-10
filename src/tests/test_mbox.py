@@ -10,8 +10,6 @@ import b4.command
 import b4.mbox
 import email.parser
 
-from typing import Any, Dict, List
-
 
 @pytest.mark.parametrize(
     'mboxf, shazamargs, compareargs, compareout, b4cfg',
@@ -89,7 +87,6 @@ def test_shazam(
     assert logstr == cstr
 
 
-<<<<<<< HEAD
 def _make_msg(
     subject: str, from_addr: str, date: str, body: str = '', msgid: str = ''
 ) -> EmailMessage:
@@ -213,31 +210,36 @@ def test_use_reply_to_list(sampledir: str) -> None:
 
     mbx = mailbox.mbox(mfile)
     msgs = [msg for msg in mbx]
-    assert len(msgs) == 2
+    assert len(msgs) == 3
 
     lmbx = b4.LoreMailbox(use_reply_to_lists=None)
     for msg in msgs:
         lmbx.add_message(msg)
 
-    patch_msg = None
+    patch_msgs = []
     for msgid, lmsg in lmbx.msgid_map.items():
         if lmsg.has_diff:
-            patch_msg = lmsg
-            break
+            patch_msgs.append(lmsg)
+    patch_msgs.sort(key=lambda x: x.counter)
 
-    assert patch_msg is not None
-    assert patch_msg.fromemail == 'qemu-devel@nongnu.org'
+    assert len(patch_msgs) == 2
+    assert patch_msgs[0].fromemail == 'qemu-devel@nongnu.org'
+    assert patch_msgs[1].fromemail == 'another-list@example.org'
 
-    lmbx2 = b4.LoreMailbox(use_reply_to_lists=['qemu-devel@nongnu.org'])
+    lmbx2 = b4.LoreMailbox(
+        use_reply_to_lists=['qemu-devel@nongnu.org', 'another-list@example.org']
+    )
     for msg in msgs:
         lmbx2.add_message(msg)
 
-    patch_msg2 = None
+    patch_msgs2 = []
     for msgid, lmsg in lmbx2.msgid_map.items():
         if lmsg.has_diff:
-            patch_msg2 = lmsg
-            break
+            patch_msgs2.append(lmsg)
+    patch_msgs2.sort(key=lambda x: x.counter)
 
-    assert patch_msg2 is not None
-    assert patch_msg2.fromemail == 'alice@example.com'
-    assert patch_msg2.fromname == 'Alice Author'
+    assert len(patch_msgs2) == 2
+    assert patch_msgs2[0].fromemail == 'alice@example.com'
+    assert patch_msgs2[0].fromname == 'Alice Author'
+    assert patch_msgs2[1].fromemail == 'bob@example.com'
+    assert patch_msgs2[1].fromname == 'Bob Developer'
