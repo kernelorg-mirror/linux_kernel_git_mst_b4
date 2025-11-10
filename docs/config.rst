@@ -143,17 +143,6 @@ These options control many of the core features of b4.
 
      Default: ``None``
 
-``b4.use-reply-to-list``
-  A comma-separated list of mailing list addresses that rewrite the From
-  header due to DMARC policies. When the From header matches one of these
-  addresses, b4 will use the Reply-To header for trailer validation instead.
-  This is useful for mailing lists like qemu-devel@nongnu.org that rewrite
-  From headers. For example::
-
-      use-reply-to-list = qemu-devel@nongnu.org, another-list@example.org
-
-  Default: ``None``
-
 .. _lore_settings:
 
 Server failover settings
@@ -282,6 +271,17 @@ These settings control ``b4 am`` and ``b4 shazam`` behavior.
      .. literalinclude:: ../src/b4/templates/shazam-merge-template.example
 
      Default: ``None``
+
+``b4.use-reply-to-list``
+  A comma-separated list of mailing list addresses that rewrite the From
+  header due to DMARC policies. When the From header matches one of these
+  addresses, b4 will use the Reply-To header for trailer validation instead.
+  This is useful for mailing lists like qemu-devel@nongnu.org that rewrite
+  From headers. For example::
+
+      use-reply-to-list = qemu-devel@nongnu.org, another-list@example.org
+
+  Default: ``None``
 
 .. _attestation_settings:
 
