@@ -83,33 +83,30 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-thread-with-followups',
             'trailers-with-tripledash',
             None,
-            [],
+            ['--no-add-trailers'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~4..'],
             'trailers-thread-with-followups-and-tripledash',
             None,
-            ['--no-add-trailers'],
         ),
         # Test matching by Message-ID with -b flag (extracts from commits and fetches)
         (
             'trailers-by-msgid',
             None,
             None,
-            ['-b'],
+            ['-b', '--add-message-id'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
             'trailers-by-msgid-ref',
             None,
-            ['--add-message-id'],
         ),
         # Test -b flag with msgid filter (only process commits with specific Message-ID)
         (
             'trailers-by-msgid',
             None,
             None,
-            ['-b', '-m', '{sampledir}/trailers-by-msgid-filtered.mbox', 'second-patch-msgid@example.com'],
+            ['-b', '-m', '{sampledir}/trailers-by-msgid-filtered.mbox', 'second-patch-msgid@example.com', '--add-message-id'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
             'trailers-by-msgid-filtered-ref',
             None,
-            ['--add-message-id'],
         ),
         # Test matching by Link format with -b flag (extracts from commits and fetches)
         (
@@ -120,7 +117,6 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
             'trailers-by-link-format-ref',
             None,
-            [],
         ),
     ],
 )
