@@ -1,0 +1,37 @@
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: qemu-devel@nongnu.org
+Reply-To: Alice Author <alice@example.com>
+Date: Mon, 01 Jan 2024 12:00:00 +0000
+Subject: [PATCH] Fix important bug
+Message-Id: <patch1@example.com>
+To: list@example.org
+
+This patch fixes an important bug.
+
+Signed-off-by: Alice Author <alice@example.com>
+---
+ file.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/file.txt b/file.txt
+index 1234567..abcdefg 100644
+--- a/file.txt
++++ b/file.txt
+@@ -1 +1,2 @@
+ original line
++new line
+--
+2.39.0
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Bob Reviewer <bob@example.com>
+Date: Mon, 01 Jan 2024 12:30:00 +0000
+Subject: Re: [PATCH] Fix important bug
+Message-Id: <reply1@example.com>
+In-Reply-To: <patch1@example.com>
+References: <patch1@example.com>
+To: qemu-devel@nongnu.org
+
+Looks good to me!
+
+Reviewed-by: Bob Reviewer <bob@example.com>

@@ -8,6 +8,9 @@ import pytest
 import b4
 import b4.command
 import b4.mbox
+import email.parser
+
+from typing import Any, Dict, List
 
 
 @pytest.mark.parametrize(
@@ -86,6 +89,7 @@ def test_shazam(
     assert logstr == cstr
 
 
+<<<<<<< HEAD
 def _make_msg(
     subject: str, from_addr: str, date: str, body: str = '', msgid: str = ''
 ) -> EmailMessage:
@@ -199,3 +203,41 @@ def test_get_extra_series_accepts_matching_change_id() -> None:
     assert 'v2-1@example.com' in result_msgids
     assert 'v2-2@example.com' in result_msgids
     assert len(result) == 4
+
+
+def test_use_reply_to_list(sampledir: str) -> None:
+    import mailbox
+
+    mfile = os.path.join(sampledir, 'use-reply-to-list.mbox')
+    assert os.path.exists(mfile)
+
+    mbx = mailbox.mbox(mfile)
+    msgs = [msg for msg in mbx]
+    assert len(msgs) == 2
+
+    lmbx = b4.LoreMailbox(use_reply_to_lists=None)
+    for msg in msgs:
+        lmbx.add_message(msg)
+
+    patch_msg = None
+    for msgid, lmsg in lmbx.msgid_map.items():
+        if lmsg.has_diff:
+            patch_msg = lmsg
+            break
+
+    assert patch_msg is not None
+    assert patch_msg.fromemail == 'qemu-devel@nongnu.org'
+
+    lmbx2 = b4.LoreMailbox(use_reply_to_lists=['qemu-devel@nongnu.org'])
+    for msg in msgs:
+        lmbx2.add_message(msg)
+
+    patch_msg2 = None
+    for msgid, lmsg in lmbx2.msgid_map.items():
+        if lmsg.has_diff:
+            patch_msg2 = lmsg
+            break
+
+    assert patch_msg2 is not None
+    assert patch_msg2.fromemail == 'alice@example.com'
+    assert patch_msg2.fromname == 'Alice Author'
