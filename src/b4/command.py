@@ -129,13 +129,6 @@ def cmd_am_common_opts(sp: argparse.ArgumentParser) -> None:
         help='File containing extra trailers to apply to all patches',
     )
     sp.add_argument(
-        '-r',
-        '--use-reply-to-list',
-        dest='usereplytolist',
-        default=None,
-        help='Comma-separated list of mailing list addresses that rewrite From headers (use Reply-To for trailer validation)',
-    )
-    sp.add_argument(
         '-s',
         '--add-my-sob',
         dest='addmysob',

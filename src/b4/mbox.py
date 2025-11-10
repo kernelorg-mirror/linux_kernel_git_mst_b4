@@ -171,8 +171,9 @@ def make_am(msgs: List[EmailMessage], cmdargs: argparse.Namespace, msgid: str) -
     count = len(msgs)
     logger.info('Analyzing %s messages in the thread', count)
     use_reply_to_lists = None
-    if hasattr(cmdargs, 'usereplytolist') and cmdargs.usereplytolist:
-        use_reply_to_lists = [x.strip() for x in cmdargs.usereplytolist.split(',')]
+    _use_reply_to_list = config.get('use-reply-to-list')
+    if _use_reply_to_list and isinstance(_use_reply_to_list, str):
+        use_reply_to_lists = [x.strip() for x in _use_reply_to_list.split(',')]
         logger.debug('Using Reply-To for lists: %s', use_reply_to_lists)
     lmbx = b4.LoreMailbox(use_reply_to_lists=use_reply_to_lists)
     # Go through the mbox once to populate base series

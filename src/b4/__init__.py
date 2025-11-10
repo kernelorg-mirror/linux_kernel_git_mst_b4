@@ -141,6 +141,10 @@ DEFAULT_CONFIG: ConfigDictT = {
     # linktrailermask = Message-ID: <%s>
     'listid-preference': '*.feeds.kernel.org,*.linux.dev,*.kernel.org,*',
     'save-maildirs': 'no',
+    # Comma-separated list of mailing list addresses that rewrite From headers
+    # When the From header matches one of these addresses, b4 will use the Reply-To
+    # header for trailer validation instead
+    'use-reply-to-list': None,
     # off: do not bother checking attestation
     # check: print an attaboy when attestation is found
     # softfail: print a warning when no attestation found
