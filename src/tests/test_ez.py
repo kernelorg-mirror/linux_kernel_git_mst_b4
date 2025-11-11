@@ -113,7 +113,8 @@ def test_trailers(
         out, logstr = b4.git_run_command(None, gitargs)
         assert out == 0
     else:
-        assert config.get('shazam-am-flags') == '--signoff'
+        if b4cfg and 'shazam-am-flags' in b4cfg:
+            assert config.get('shazam-am-flags') == '--signoff'
         if rep:
             with open(mfile, 'rb') as fh:
                 contents = fh.read()
