@@ -83,7 +83,7 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-thread-with-followups',
             'trailers-with-tripledash',
             None,
-            ['--no-add-trailers'],
+            [],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~4..'],
             'trailers-thread-with-followups-and-tripledash',
             None,
