@@ -91,9 +91,9 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
         # Test matching by Message-ID with -b flag (extracts from commits and fetches)
         (
             'trailers-by-msgid',
+            'trailers-by-msgid',
             None,
-            None,
-            ['-b', '--add-message-id'],
+            ['-b'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
             'trailers-by-msgid-ref',
             None,
@@ -101,9 +101,9 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
         # Test -b flag with msgid filter (only process commits with specific Message-ID)
         (
             'trailers-by-msgid',
+            'trailers-by-msgid',
             None,
-            None,
-            ['-b', '-m', '{sampledir}/trailers-by-msgid-filtered.mbox', 'second-patch-msgid@example.com', '--add-message-id'],
+            ['-b', '-m', '{sampledir}/trailers-by-msgid-filtered.mbox', 'second-patch-msgid@example.com'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
             'trailers-by-msgid-filtered-ref',
             None,
@@ -111,7 +111,7 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
         # Test matching by Link format with -b flag (extracts from commits and fetches)
         (
             'trailers-by-link-format',
-            None,
+            'trailers-by-link-format',
             None,
             ['-b'],
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],

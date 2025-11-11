@@ -1,0 +1,17 @@
+another@example.com
+Second patch with link
+This is the second patch from a different author.
+
+Signed-off-by: Another Author <another@example.com>
+Tested-by: Tester Beta <beta@example.com>
+Acked-by: Acker Gamma <gamma@example.com>
+Link: https://patch.msgid.link/second-patch-link@example.com
+---
+original@example.com
+First patch with link
+This is the first patch that will be matched by Link trailer.
+
+Signed-off-by: Original Author <original@example.com>
+Reviewed-by: Reviewer Alpha <alpha@example.com>
+Link: https://patch.msgid.link/first-patch-link@example.com
+---
