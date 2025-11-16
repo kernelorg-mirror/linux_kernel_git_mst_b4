@@ -1,0 +1,16 @@
+test-override@example.com
+Second patch
+This is the second patch in the series.
+
+Message-ID: <20221025-addmsgid-v1-2-abc123@example.org>
+Signed-off-by: Test Author <test.author@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---
+test-override@example.com
+First patch
+This is the first patch in the series.
+
+Message-ID: <20221025-addmsgid-v1-1-abc123@example.org>
+Signed-off-by: Test Author <test.author@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---

@@ -128,6 +128,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-multi-series-b',
             None,
         ),
+        # Test -i/--add-message-id flag: commits without Message-ID trailers should get them from lore
+        (
+            'trailers-add-msgid-no-followups',
+            None,
+            None,
+            ['-i'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-add-msgid-no-followups',
+            {'shazam-am-flags': '--signoff'},
+        ),
     ],
 )
 def test_trailers(
