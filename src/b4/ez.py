@@ -1512,6 +1512,15 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             sys.exit(1)
         if tmsgs is not None:
             list_msgs += tmsgs
+    elif not list_msgs and b4.can_network and by_patchid:
+        # If list_msgs is empty (e.g., when using --since-commit without -b),
+        # fetch lore messages by searching for patch-ids so existing code can process them
+        logger.info('Fetching lore messages by patch-id...')
+        for patchid in by_patchid.keys():
+            smsgs = b4.get_msgs_by_patch_id(patchid, nocache=cmdargs.nocache, full_threads=True)
+            if smsgs:
+                list_msgs += smsgs
+                logger.debug('Found %d messages for patch-id %s', len(smsgs), patchid)
 
     mismatches: Set[Tuple[str, str, str, str]] = set()
     lore_series = None
