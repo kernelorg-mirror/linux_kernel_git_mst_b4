@@ -138,6 +138,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-add-msgid-no-followups',
             {'shazam-am-flags': '--signoff'},
         ),
+        # Test -i/--add-message-id with --since-commit without -b: should fetch by patch-id
+        (
+            'trailers-since-commit-no-b',
+            None,
+            None,
+            ['-i', '--since-commit', 'HEAD~2'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-since-commit-no-b',
+            {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
+        ),
     ],
 )
 def test_trailers(
