@@ -1603,7 +1603,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     # This is needed when linktrailermask is set to add Message-ID trailers
     commit_to_lore_msgid: Dict[str, str] = dict()
     ltrmask = config.get('linktrailermask')
-    if ltrmask and isinstance(ltrmask, str) and list_msgs:
+    if ltrmask and isinstance(ltrmask, str):
         if cmdargs.by_message_id:
             # When using -b, we already have the mapping via lore_series
             if lore_series:
@@ -1625,7 +1625,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                             lore_msgid = b4.LoreMessage.get_clean_msgid(llmsgs[0].msg)
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
-            else:
+            elif list_msgs:
                 # If patchid_map wasn't created (e.g., when codereview_trailers=False),
                 # we need to build it from list_msgs to get the Message-IDs
                 # Parse the messages into a LoreMailbox to get patch-ids
