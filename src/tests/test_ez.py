@@ -148,6 +148,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-since-commit-no-b',
             {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
         ),
+        # Test -i without -b: Message-ID mapping should work even when list_msgs starts empty
+        (
+            'trailers-add-msgid-no-followups',
+            None,
+            None,
+            ['-i', '--since-commit', 'HEAD~2'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-add-msgid-no-followups',
+            {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
+        ),
     ],
 )
 def test_trailers(
