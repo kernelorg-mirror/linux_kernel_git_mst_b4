@@ -4,6 +4,7 @@ This is the second patch in the series.
 
 Signed-off-by: Test Author <test.author@example.org>
 Message-ID: <20221025-sincecommit-v1-2-abc123@example.org>
+Signed-off-by: Test Override <test-override@example.com>
 ---
 test.author@example.org
 First patch
@@ -11,4 +12,5 @@ This is the first patch in the series.
 
 Signed-off-by: Test Author <test.author@example.org>
 Message-ID: <20221025-sincecommit-v1-1-abc123@example.org>
+Signed-off-by: Test Override <test-override@example.com>
 ---
