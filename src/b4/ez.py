@@ -1421,7 +1421,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     if cmdargs.by_message_id:
         logger.info('Extracting Message-ID trailers from commits...')
         msgids_to_fetch: Set[str] = set()
-        
+
         # Check if a specific msgid was provided to filter commits
         filter_msgid = None
         if cmdargs.msgid or cmdargs.trailers_from:
@@ -1432,17 +1432,17 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             # Normalize the msgid (remove angle brackets if present)
             filter_msgid = filter_msgid.strip('<>')
             logger.info('Filtering to commits with Message-ID: %s', filter_msgid)
-        
+
         # Get all commits in the range
         gitargs = ['log', '--format=%H', f'{start}..{end}']
         commit_lines = b4.git_get_command_lines(None, gitargs)
-        
+
         for commit_hash in commit_lines:
             # Get the commit message
             gitargs = ['log', '--format=%B', '-1', commit_hash]
             lines = b4.git_get_command_lines(None, gitargs)
             commit_msg = '\n'.join(lines)
-            
+
             # Extract Message-ID trailer (case insensitive)
             for line in commit_msg.split('\n'):
                 email_msgid = None
@@ -1463,16 +1463,16 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         msgids_to_fetch.add(email_msgid)
                         logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
                     break
-        
+
         if not msgids_to_fetch:
             if filter_msgid:
                 logger.critical('CRITICAL: No commits found with Message-ID: %s', filter_msgid)
             else:
                 logger.critical('CRITICAL: No Message-ID trailers found in commits')
             sys.exit(1)
-        
+
         logger.info('Found %s Message-ID(s) to fetch from lore', len(msgids_to_fetch))
-        
+
         # If using local mbox, retrieve from there instead of fetching from lore
         if cmdargs.localmbox:
             try:
@@ -1492,7 +1492,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         list_msgs += tmsgs
                     else:
                         logger.warning('WARNING: Could not fetch thread for Message-ID: %s', mid)
-    
+
     elif tracking and b4.can_network:
         changeid = tracking['series'].get('change-id')
         logger.info('Checking change-id "%s"', changeid)
@@ -1642,7 +1642,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         commit = lmsg.msgid
         parts = b4.LoreMessage.get_body_parts(lmsg.body)
         midmask = str(config['midmask'])
-        
+
         # Check if we need to add Message-ID trailer from linktrailermask
         need_msgid_trailer = False
         if ltrmask and isinstance(ltrmask, str) and commit in commit_to_lore_msgid:
@@ -1661,16 +1661,16 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                     logger.info('%s', lmsg.subject)
                     logger.info('  + %s', msgid_trailer.as_string(omit_extinfo=True))
                     logger.info('    via: %s', midmask % urllib.parse.quote_plus(lore_msgid, safe='@'))
-        
+
         # Process follow-up trailers
         if not lmsg.followup_trailers:
             if not need_msgid_trailer:
                 logger.debug('No new follow-up trailers in: %s', lmsg.subject)
             continue
-        
+
         if not need_msgid_trailer:
             logger.info('%s', lmsg.subject)
-        
+
         for fltr in lmsg.followup_trailers:
             if fltr not in parts[2]:
                 if commit not in updates:
