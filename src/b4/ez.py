@@ -1441,16 +1441,21 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             filter_msgid = filter_msgid.strip('<>')
             logger.info('Filtering to commits with Message-ID: %s', filter_msgid)
 
-        # Get all commits in the range
-        gitargs = ['log', '--format=%H', f'{start}..{end}']
-        commit_lines = b4.git_get_command_lines(None, gitargs)
-
-        for commit_hash in commit_lines:
-            # Get the commit message
-            gitargs = ['log', '--format=%B', '-1', commit_hash]
-            lines = b4.git_get_command_lines(None, gitargs)
-            commit_msg = '\n'.join(lines)
-
+        # Get all commits in the range with their bodies in a single call
+        gitargs = ['log', '--format=%H%x00%B%x00', f'{start}..{end}']
+        ecode, out = b4.git_run_command(None, gitargs, decode=False)
+        if ecode:
+            logger.critical('CRITICAL: failed to read commits between %s and %s', start, end)
+            sys.exit(1)
+        commit_chunks = out.decode(errors='replace').split('\x00')
+        idx = 0
+        total_chunks = len(commit_chunks)
+        while idx + 1 < total_chunks:
+            commit_hash = commit_chunks[idx].strip()
+            commit_msg = commit_chunks[idx + 1]
+            idx += 2
+            if not commit_hash:
+                continue
             email_msgid = _extract_message_id(commit_msg)
             if email_msgid:
                 # If filtering by msgid, only include matching commits
