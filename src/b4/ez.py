@@ -1415,6 +1415,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
 
     list_msgs = list()
     list_bbox: Optional[b4.LoreMailbox] = None
+    lore_msgid_to_patchid: Dict[str, str] = dict()
 
     def ensure_list_bbox() -> Optional[b4.LoreMailbox]:
         nonlocal list_bbox
@@ -1628,6 +1629,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                             lore_msgid = b4.LoreMessage.get_clean_msgid(llmsgs[0].msg)
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
+                                lore_msgid_to_patchid[lore_msgid] = patchid
             elif list_msgs:
                 # If patchid_map wasn't created (e.g., when codereview_trailers=False),
                 # we need to build it from list_msgs to get the Message-IDs
@@ -1646,6 +1648,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                             lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
+                                lore_msgid_to_patchid[lore_msgid] = patchid
 
     updates: Dict[str, List[b4.LoreTrailer]] = dict()
     for lmsg in lser.patches[1:]:
