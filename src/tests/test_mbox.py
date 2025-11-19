@@ -8,7 +8,6 @@ import pytest
 import b4
 import b4.command
 import b4.mbox
-import email.parser
 
 
 @pytest.mark.parametrize(
