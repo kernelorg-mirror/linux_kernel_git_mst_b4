@@ -134,6 +134,25 @@ def run_rewrite_hook(stage: str) -> None:
             logger.warning(errmsg)
 
 
+_PATCH_MSGID_LINK_RE = re.compile(r'^link:\s*https://patch\.msgid\.link/([^>\s]+)', re.IGNORECASE)
+
+
+def _extract_message_id(text: str) -> Optional[str]:
+    """
+    Look for Message-ID or patch.msgid.link references inside text and
+    return the bare message-id without angle brackets. Returns None if
+    nothing is found.
+    """
+    for line in text.splitlines():
+        lower = line.lower()
+        if lower.startswith('message-id:'):
+            return line.split(':', 1)[1].strip().strip('<>')
+        match = _PATCH_MSGID_LINK_RE.match(line)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
 def get_auth_configs() -> Tuple[str, str, str, str, str, str]:
     config = b4.get_main_config()
     endpoint = config.get('send-endpoint-web', '')
@@ -1383,23 +1402,12 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             continue
         # If -b is set, match by Message-ID in commit log instead of patch-id
         if cmdargs.by_message_id:
-            # Extract Message-Id from commit message
             commit_msg = lmsg.body
-            for line in commit_msg.split('\n'):
-                if line.lower().startswith('message-id:'):
-                    # Extract the message-id value
-                    email_msgid = line.split(':', 1)[1].strip().strip('<>')
-                    by_msgid[email_msgid] = lmsg.msgid
-                    commit_map[lmsg.msgid] = lmsg
-                    logger.debug('Mapped commit %s to email Message-ID: %s', lmsg.msgid[:12], email_msgid)
-                    break
-                elif (match := re.match(r'^link:\s*https://patch\.msgid\.link/([^>\s]+)', line, re.IGNORECASE)):
-                    # Extract message-id from Link: https://patch.msgid.link/msgid
-                    email_msgid = match.group(1)
-                    by_msgid[email_msgid] = lmsg.msgid
-                    commit_map[lmsg.msgid] = lmsg
-                    logger.debug('Mapped commit %s to Link Message-ID: %s', lmsg.msgid[:12], email_msgid)
-                    break
+            email_msgid = _extract_message_id(commit_msg)
+            if email_msgid:
+                by_msgid[email_msgid] = lmsg.msgid
+                commit_map[lmsg.msgid] = lmsg
+                logger.debug('Mapped commit %s to Message-ID: %s', lmsg.msgid[:12], email_msgid)
         else:
             # Default behavior: match by patch-id
             by_patchid[lmsg.git_patch_id] = lmsg.msgid
@@ -1443,26 +1451,16 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             lines = b4.git_get_command_lines(None, gitargs)
             commit_msg = '\n'.join(lines)
 
-            # Extract Message-ID trailer (case insensitive)
-            for line in commit_msg.split('\n'):
-                email_msgid = None
-                if line.lower().startswith('message-id:'):
-                    # Extract the message-id value
-                    email_msgid = line.split(':', 1)[1].strip().strip('<>')
-                elif (match := re.match(r'^link:\s*https://patch\.msgid\.link/([^>\s]+)', line, re.IGNORECASE)):
-                    # Extract message-id from Link: https://patch.msgid.link/msgid
-                    email_msgid = match.group(1)
-
-                if email_msgid:
-                    # If filtering by msgid, only include matching commits
-                    if filter_msgid:
-                        if email_msgid == filter_msgid:
-                            msgids_to_fetch.add(email_msgid)
-                            logger.debug('Found matching Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
-                    else:
+            email_msgid = _extract_message_id(commit_msg)
+            if email_msgid:
+                # If filtering by msgid, only include matching commits
+                if filter_msgid:
+                    if email_msgid == filter_msgid:
                         msgids_to_fetch.add(email_msgid)
-                        logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
-                    break
+                        logger.debug('Found matching Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
+                else:
+                    msgids_to_fetch.add(email_msgid)
+                    logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
 
         if not msgids_to_fetch:
             if filter_msgid:
