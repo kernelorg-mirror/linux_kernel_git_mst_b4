@@ -1687,12 +1687,12 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 if rendered in seen_froms:
                     continue
                 seen_froms.add(rendered)
+                logger.info('  + %s', rendered)
                 if fltr.lmsg is not None:
                     source = midmask % urllib.parse.quote_plus(
                         fltr.lmsg.msgid, safe='@'
                     )
-                logger.info('  + %s', rendered)
-                logger.info('    via: %s', source)  # pyright: ignore[reportPossiblyUnboundVariable] # ty:ignore[possibly-unresolved-reference] # broken since 742e017c1b5b91d0e6fd6fca7decf73956b31487
+                    logger.info('    via: %s', source)
             else:
                 logger.debug('  . %s', fltr.as_string(omit_extinfo=True))
 
