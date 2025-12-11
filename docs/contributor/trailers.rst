@@ -24,6 +24,14 @@ Command flags
   Accept trailers where the email address of the sender differs from the
   email address found in the trailer itself.
 
+``-e FILE, --extra-trailers FILE``
+  Specifies a file containing trailers that will be applied to all patches
+  in the series. This is useful for adding trailers that apply to all
+  patches, such as CI test results or automated review tags. The file
+  should contain one or more trailers in the standard Git trailer format
+  (e.g., ``Tested-by: CI Bot <ci@example.org>``). This works the same way
+  as the ``-e`` flag in ``b4 am`` and ``b4 shazam``.
+
 ``-F MSGID, --trailers-from MSGID``
   Look for trailer updates in an arbitrary tread found on the
   public-inbox server. Note, that this is generally only useful in the

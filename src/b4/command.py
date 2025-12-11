@@ -1025,6 +1025,13 @@ def setup_parser() -> argparse.ArgumentParser:
         help='Look for trailers in the thread with this msgid instead of using the series change-id',
     )
     sp_trl.add_argument(
+        '-e',
+        '--extra-trailers',
+        dest='extratrailers',
+        default=None,
+        help='File containing extra trailers to apply to all patches',
+    )
+    sp_trl.add_argument(
         '--since',
         default='1.month',
         metavar='GITLOGDATE',
