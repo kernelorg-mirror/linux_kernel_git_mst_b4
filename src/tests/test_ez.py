@@ -188,6 +188,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-multi-series-msgid',
             {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
         ),
+        # Test -e/--extra-trailers: should apply extra trailers from file to all commits
+        (
+            'trailers-thread-with-followups',
+            None,
+            None,
+            ['-e', '{sampledir}/trailers-extra-test.txt'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~4..'],
+            'trailers-thread-with-followups-extratrailers',
+            {'shazam-am-flags': '--signoff'},
+        ),
     ],
 )
 def test_trailers(
