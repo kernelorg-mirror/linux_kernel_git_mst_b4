@@ -87,6 +87,18 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             ['log', '--format=%ae%n%s%n%b---', 'HEAD~4..'],
             'trailers-thread-with-followups-and-tripledash',
             None,
+            ['--no-add-trailers'],
+        ),
+        # Test matching by Message-ID with -b flag (extracts from commits and fetches)
+        (
+            'trailers-by-msgid',
+            None,
+            None,
+            ['-b'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-by-msgid-ref',
+            None,
+            ['--add-message-id'],
         ),
     ],
 )
