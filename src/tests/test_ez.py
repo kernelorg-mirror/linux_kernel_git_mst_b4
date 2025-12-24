@@ -100,6 +100,17 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             None,
             ['--add-message-id'],
         ),
+        # Test -b flag with msgid filter (only process commits with specific Message-ID)
+        (
+            'trailers-by-msgid',
+            None,
+            None,
+            ['-b', '-m', '{sampledir}/trailers-by-msgid-filtered.mbox', 'second-patch-msgid@example.com'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-by-msgid-filtered-ref',
+            None,
+            ['--add-message-id'],
+        ),
     ],
 )
 def test_trailers(
@@ -156,15 +167,25 @@ def test_trailers(
     assert os.path.exists(cfile)
 
     parser = b4.command.setup_parser()
-    b4args = [
-        '--no-stdin',
-        '--no-interactive',
-        '--offline-mode',
-        'trailers',
-        '--update',
-        '-m',
-        mfile,
-    ] + trargs
+    expanded_trargs = [arg.replace('{sampledir}', sampledir) for arg in trargs]
+    if '-m' not in expanded_trargs and '--use-local-mbox' not in expanded_trargs:
+        b4args = [
+            '--no-stdin',
+            '--no-interactive',
+            '--offline-mode',
+            'trailers',
+            '--update',
+            '-m',
+            mfile,
+        ] + expanded_trargs
+    else:
+        b4args = [
+            '--no-stdin',
+            '--no-interactive',
+            '--offline-mode',
+            'trailers',
+            '--update',
+        ] + expanded_trargs
     cmdargs = parser.parse_args(b4args)
     b4.ez.cmd_trailers(cmdargs)
 
