@@ -1516,6 +1516,14 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 if patch_msgid in by_msgid:
                     commit = by_msgid[patch_msgid]
                     lmsg = commit_map[commit]
+                    if lore_patch.git_patch_id:
+                        lore_msgid_to_patchid[patch_msgid] = lore_patch.git_patch_id
+                    # Verify patch IDs match before applying trailers
+                    if lore_patch.git_patch_id and lmsg.git_patch_id:
+                        if lore_patch.git_patch_id != lmsg.git_patch_id:
+                            logger.warning('WARNING: patch-id mismatch for Message-ID %s', patch_msgid)
+                            logger.warning('         Commit has been modified since posting, skipping trailers')
+                            continue
                     if lore_patch.followup_trailers:
                         logger.debug(
                             'Found %d follow-up trailers for Message-ID: %s',
@@ -1637,6 +1645,40 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         clmsg = commit_map[commit]
         logger.info('  %s', clmsg.subject)
         logger.debug('  commit: %s', commit)
+
+        # Check if we need to remove old Message-ID trailers
+        # This happens when adding a newer version Message-ID for the same patch
+        if ltrmask and isinstance(ltrmask, str) and commit in commit_to_lore_msgid:
+            lore_msgid = commit_to_lore_msgid[commit]
+            lparts = ltrmask.split(':', maxsplit=1)
+            llname = lparts[0].strip()
+            llval = lparts[1].strip() % lore_msgid
+
+            # Check existing trailers for old Message-IDs
+            # Since we verify patch-id before applying trailers, any old Message-ID
+            # refers to an older version of the same patch and should be replaced
+            parts = b4.LoreMessage.get_body_parts(clmsg.body)
+            for existing_trailer in list(parts[2]):
+                if existing_trailer.name.lower() == llname.lower() and existing_trailer.value != llval:
+                    # Remove old Message-ID from body
+                    parts[2].remove(existing_trailer)
+                    # Reconstruct body without the old trailer
+                    # parts: (githeaders, message, trailers, basement, signature)
+                    new_body_parts = []
+                    if parts[0]:  # githeaders
+                        new_body_parts.append('\n'.join([t.as_string() for t in parts[0]]))
+                    if parts[1]:  # message
+                        new_body_parts.append(parts[1])
+                    if parts[2]:  # trailers
+                        new_body_parts.append('\n'.join([t.as_string() for t in parts[2]]))
+                    clmsg.body = '\n\n'.join(new_body_parts)
+                    if parts[3]:  # basement
+                        clmsg.body += '\n---\n' + parts[3]
+                    if parts[4]:  # signature
+                        clmsg.body += '\n-- \n' + parts[4]
+                    logger.debug('Removed old Message-ID from commit %s', commit[:12])
+                    break
+
         if len(newtrailers):
             clmsg.followup_trailers = newtrailers
         clmsg.fix_trailers()
