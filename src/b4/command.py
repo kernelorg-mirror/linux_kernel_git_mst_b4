@@ -1034,7 +1034,8 @@ def setup_parser() -> argparse.ArgumentParser:
         dest='by_message_id',
         action='store_true',
         default=False,
-        help='Extract Message-ID trailers from commits and fetch those threads from lore (ignores committer/owner)',
+        help='Extract Message-ID trailers from commits and fetch those threads from lore (ignores committer/owner). '
+        'Can be combined with msgid to filter to only commits with that specific Message-ID.',
     )
     cmd_retrieval_common_opts(sp_trl)
     sp_trl.set_defaults(func=cmd_trailers)

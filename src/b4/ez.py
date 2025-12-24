@@ -1329,7 +1329,8 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     logger.debug('Will use %s as the start of the range', first_to_update)
     start = b4.git_revparse_obj(f'{first_to_update}~1')
 
-    if cmdargs.msgid or cmdargs.trailers_from:
+    # Don't process msgid here if using -b flag (it's handled in the -b block)
+    if not cmdargs.by_message_id and (cmdargs.msgid or cmdargs.trailers_from):
         if cmdargs.trailers_from:
             # Compatibility with b4 overall retrieval tools
             cmdargs.msgid = cmdargs.trailers_from
@@ -1399,6 +1400,17 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         logger.info('Extracting Message-ID trailers from commits...')
         msgids_to_fetch: Set[str] = set()
         
+        # Check if a specific msgid was provided to filter commits
+        filter_msgid = None
+        if cmdargs.msgid or cmdargs.trailers_from:
+            if cmdargs.trailers_from:
+                filter_msgid = cmdargs.trailers_from
+            else:
+                filter_msgid = cmdargs.msgid
+            # Normalize the msgid (remove angle brackets if present)
+            filter_msgid = filter_msgid.strip('<>')
+            logger.info('Filtering to commits with Message-ID: %s', filter_msgid)
+        
         # Get all commits in the range
         gitargs = ['log', '--format=%H', f'{start}..{end}']
         commit_lines = b4.git_get_command_lines(None, gitargs)
@@ -1414,12 +1426,22 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 if line.lower().startswith('message-id:'):
                     # Extract the message-id value
                     email_msgid = line.split(':', 1)[1].strip().strip('<>')
-                    msgids_to_fetch.add(email_msgid)
-                    logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
+                    
+                    # If filtering by msgid, only include matching commits
+                    if filter_msgid:
+                        if email_msgid == filter_msgid:
+                            msgids_to_fetch.add(email_msgid)
+                            logger.debug('Found matching Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
+                    else:
+                        msgids_to_fetch.add(email_msgid)
+                        logger.debug('Found Message-ID in commit %s: %s', commit_hash[:12], email_msgid)
                     break
         
         if not msgids_to_fetch:
-            logger.critical('CRITICAL: No Message-ID trailers found in commits')
+            if filter_msgid:
+                logger.critical('CRITICAL: No commits found with Message-ID: %s', filter_msgid)
+            else:
+                logger.critical('CRITICAL: No Message-ID trailers found in commits')
             sys.exit(1)
         
         logger.info('Found %s Message-ID(s) to fetch from lore', len(msgids_to_fetch))
@@ -1452,7 +1474,8 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         if smsgs is not None:
             list_msgs += smsgs
 
-    if (msgid or cmdargs.localmbox) and not cmdargs.by_message_id:
+    # Only process msgid/localmbox if not using -b (which handles it above)
+    elif (msgid or cmdargs.localmbox):
         if msgid:
             cmdargs.msgid = msgid
         try:
