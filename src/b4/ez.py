@@ -1514,6 +1514,8 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             list_msgs += tmsgs
 
     mismatches: Set[Tuple[str, str, str, str]] = set()
+    lore_series = None
+    patchid_map = None
 
     if cmdargs.by_message_id:
         lore_bbox = ensure_list_bbox()
@@ -1588,18 +1590,87 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     seen_froms = set()
     logger.info('---')
 
+    # Create mapping from commit hash to original lore message's Message-ID
+    # This is needed when linktrailermask is set to add Message-ID trailers
+    commit_to_lore_msgid: Dict[str, str] = dict()
+    ltrmask = config.get('linktrailermask')
+    if ltrmask and isinstance(ltrmask, str) and list_msgs:
+        if cmdargs.by_message_id:
+            # When using -b, we already have the mapping via lore_series
+            if lore_series:
+                for lore_patch in lore_series.patches:
+                    if lore_patch is None:
+                        continue
+                    patch_msgid = b4.LoreMessage.get_clean_msgid(lore_patch.msg)
+                    if patch_msgid in by_msgid:
+                        commit = by_msgid[patch_msgid]
+                        commit_to_lore_msgid[commit] = patch_msgid
+        else:
+            # When not using -b, use patchid_map to match
+            if patchid_map:
+                for patchid, llmsgs in patchid_map.items():
+                    if patchid in by_patchid:
+                        commit = by_patchid[patchid]
+                        # Get the Message-ID from the first lore message for this patch
+                        if llmsgs:
+                            lore_msgid = b4.LoreMessage.get_clean_msgid(llmsgs[0].msg)
+                            if lore_msgid:
+                                commit_to_lore_msgid[commit] = lore_msgid
+            else:
+                # If patchid_map wasn't created (e.g., when codereview_trailers=False),
+                # we need to build it from list_msgs to get the Message-IDs
+                # Parse the messages into a LoreMailbox to get patch-ids
+                temp_bbox = b4.LoreMailbox()
+                for msg in list_msgs:
+                    temp_bbox.add_message(msg)
+                temp_series = temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
+                if temp_series:
+                    for temp_patch in temp_series.patches:
+                        if temp_patch is None or temp_patch.git_patch_id is None:
+                            continue
+                        patchid = temp_patch.git_patch_id
+                        if patchid in by_patchid:
+                            commit = by_patchid[patchid]
+                            lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
+                            if lore_msgid:
+                                commit_to_lore_msgid[commit] = lore_msgid
+
     updates: Dict[str, List[b4.LoreTrailer]] = dict()
     for lmsg in lser.patches[1:]:
         if not lmsg:
             continue
-        if not lmsg.followup_trailers:
-            logger.debug('No new follow-up trailers in: %s', lmsg.subject)
-            continue
-        logger.info('%s', lmsg.subject)
-
         commit = lmsg.msgid
         parts = b4.LoreMessage.get_body_parts(lmsg.body)
         midmask = str(config['midmask'])
+        
+        # Check if we need to add Message-ID trailer from linktrailermask
+        need_msgid_trailer = False
+        if ltrmask and isinstance(ltrmask, str) and commit in commit_to_lore_msgid:
+            lore_msgid = commit_to_lore_msgid[commit]
+            if ltrmask.find(':'):
+                lparts = ltrmask.split(':', maxsplit=1)
+                llname = lparts[0].strip()
+                llval = lparts[1].strip() % lore_msgid
+                msgid_trailer = b4.LoreTrailer(name=llname, value=llval)
+                # Check if this trailer is already in the commit
+                if msgid_trailer not in parts[2]:
+                    need_msgid_trailer = True
+                    if commit not in updates:
+                        updates[commit] = list()
+                    updates[commit].append(msgid_trailer)
+                    logger.info('%s', lmsg.subject)
+                    logger.info('  + %s', msgid_trailer.as_string(omit_extinfo=True))
+                    logger.info('    via: %s', midmask % urllib.parse.quote_plus(lore_msgid, safe='@'))
+        
+        # Process follow-up trailers
+        if not lmsg.followup_trailers:
+            if not need_msgid_trailer:
+                logger.debug('No new follow-up trailers in: %s', lmsg.subject)
+            continue
+        
+        if not need_msgid_trailer:
+            logger.info('%s', lmsg.subject)
+        
         for fltr in lmsg.followup_trailers:
             if fltr not in parts[2]:
                 if commit not in updates:
