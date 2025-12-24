@@ -1585,33 +1585,14 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 )
                 lmsg.followup_trailers += ltrailers
 
-    # Process extra trailers if provided via -e flag
-    if hasattr(cmdargs, 'extratrailers') and cmdargs.extratrailers:
-        logger.debug('Processing extra trailers from %s', cmdargs.extratrailers)
-        try:
-            with open(cmdargs.extratrailers, 'r', encoding='utf-8') as fh:
-                trailer_content = fh.read()
-        except FileNotFoundError:
-            logger.critical('CRITICAL: extra trailers file not found: %s', cmdargs.extratrailers)
-            sys.exit(1)
-        except IOError as ex:
-            logger.critical('CRITICAL: failed to read extra trailers file: %s', ex)
-            sys.exit(1)
-
-        # Parse the extra trailers
-        extra_trailers, _ = b4.LoreMessage.find_trailers(trailer_content, followup=True)
-        if extra_trailers:
-            logger.info('Applying %s extra trailer(s) to all commits', len(extra_trailers))
-            # Apply extra trailers to all commits in the series
-            for commit, lmsg in commit_map.items():
-                if lmsg.has_diff:
-                    lmsg.followup_trailers += extra_trailers
-
     if msgid or tracking or cmdargs.by_message_id:
         logger.debug('Will query by change-id or message-id')
         codereview_trailers = False
     else:
         codereview_trailers = True
+
+    if hasattr(cmdargs, 'extratrailers') and cmdargs.extratrailers:
+        b4.mbox.apply_extra_trailers(bbox, cmdargs.extratrailers)
 
     lser = bbox.get_series(
         sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=codereview_trailers
