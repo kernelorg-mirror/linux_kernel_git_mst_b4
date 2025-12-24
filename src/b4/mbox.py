@@ -124,6 +124,43 @@ def get_base_commit(
     return base_commit
 
 
+def apply_extra_trailers(lmbx: b4.LoreMailbox, extratrailers_path: str) -> None:
+    logger.debug('Processing extra trailers from %s', extratrailers_path)
+    try:
+        with open(extratrailers_path, 'r', encoding='utf-8') as fh:
+            trailer_content = fh.read()
+    except FileNotFoundError:
+        logger.critical('CRITICAL: extra trailers file not found: %s', extratrailers_path)
+        sys.exit(1)
+    except IOError as ex:
+        logger.critical('CRITICAL: failed to read extra trailers file: %s', ex)
+        sys.exit(1)
+
+    target_msgids: List[str] = []
+    if lmbx.covers:
+        latest_rev = max(lmbx.covers.keys())
+        target_msgids.append(lmbx.covers[latest_rev].msgid)
+    elif lmbx.series:
+        latest_rev = max(lmbx.series.keys())
+        for patch in lmbx.series[latest_rev].patches:
+            if patch is not None:
+                target_msgids.append(patch.msgid)
+
+    if not target_msgids:
+        logger.critical('CRITICAL: cannot apply extra trailers, no patches found')
+        sys.exit(1)
+
+    for idx, target_msgid in enumerate(target_msgids):
+        fake_msg = EmailMessage()
+        fake_msg.set_payload(trailer_content, charset='utf-8')
+        fake_msg['Message-ID'] = f'<b4-extra-trailers-{idx}@localhost>'
+        fake_msg['Subject'] = 'Re: '
+        fake_msg['In-Reply-To'] = f'<{target_msgid}>'
+
+        lmsg = b4.LoreMessage(fake_msg, skip_trailer_validation=True)
+        lmbx.followups.append(lmsg)
+
+
 def make_am(msgs: List[EmailMessage], cmdargs: argparse.Namespace, msgid: str) -> None:
     config = b4.get_main_config()
     outdir = cmdargs.outdir
@@ -198,40 +235,7 @@ def make_am(msgs: List[EmailMessage], cmdargs: argparse.Namespace, msgid: str) -
             lmbx.add_message(msg)
 
     if cmdargs.extratrailers:
-        logger.debug('Processing extra trailers from %s', cmdargs.extratrailers)
-        try:
-            with open(cmdargs.extratrailers, 'r', encoding='utf-8') as fh:
-                trailer_content = fh.read()
-        except FileNotFoundError:
-            logger.critical('CRITICAL: extra trailers file not found: %s', cmdargs.extratrailers)
-            sys.exit(1)
-        except IOError as ex:
-            logger.critical('CRITICAL: failed to read extra trailers file: %s', ex)
-            sys.exit(1)
-
-        target_msgids = []
-        if lmbx.covers:
-            latest_rev = max(lmbx.covers.keys())
-            target_msgids.append(lmbx.covers[latest_rev].msgid)
-        elif lmbx.series:
-            latest_rev = max(lmbx.series.keys())
-            for patch in lmbx.series[latest_rev].patches:
-                if patch is not None:
-                    target_msgids.append(patch.msgid)
-
-        if not target_msgids:
-            logger.critical('CRITICAL: cannot apply extra trailers, no patches found')
-            sys.exit(1)
-
-        for idx, target_msgid in enumerate(target_msgids):
-            fake_msg = EmailMessage()
-            fake_msg.set_payload(trailer_content, charset='utf-8')
-            fake_msg['Message-ID'] = f'<b4-extra-trailers-{idx}@localhost>'
-            fake_msg['Subject'] = 'Re: '
-            fake_msg['In-Reply-To'] = f'<{target_msgid}>'
-
-            lmsg = b4.LoreMessage(fake_msg, skip_trailer_validation=True)
-            lmbx.followups.append(lmsg)
+        apply_extra_trailers(lmbx, cmdargs.extratrailers)
 
     reroll = True
     if cmdargs.nopartialreroll:
