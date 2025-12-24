@@ -136,15 +136,12 @@ def apply_extra_trailers(lmbx: b4.LoreMailbox, extratrailers_path: str) -> None:
         logger.critical('CRITICAL: failed to read extra trailers file: %s', ex)
         sys.exit(1)
 
+    # Add fake followup to all patches and covers (skip actual followup messages)
     target_msgids: List[str] = []
-    if lmbx.covers:
-        latest_rev = max(lmbx.covers.keys())
-        target_msgids.append(lmbx.covers[latest_rev].msgid)
-    elif lmbx.series:
-        latest_rev = max(lmbx.series.keys())
-        for patch in lmbx.series[latest_rev].patches:
-            if patch is not None:
-                target_msgids.append(patch.msgid)
+    for msgid, lmsg in lmbx.msgid_map.items():
+        # Include covers (counter 0) and patches (has_diff), skip followups
+        if lmsg.counter == 0 or lmsg.has_diff:
+            target_msgids.append(msgid)
 
     if not target_msgids:
         logger.critical('CRITICAL: cannot apply extra trailers, no patches found')
