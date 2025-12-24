@@ -1230,6 +1230,10 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         sys.exit(1)
 
     config = b4.get_main_config()
+    use_reply_to_lists: Optional[List[str]] = None
+    cfg_reply_to = config.get('use-reply-to-list')
+    if isinstance(cfg_reply_to, str) and cfg_reply_to.strip():
+        use_reply_to_lists = [addr.strip() for addr in cfg_reply_to.split(',') if addr.strip()]
     # Handle -i/--add-message-id flag like b4 am does
     if hasattr(cmdargs, 'addmsgid') and cmdargs.addmsgid:
         config['linktrailermask'] = 'Message-ID: <%s>'
@@ -1383,7 +1387,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         sys.exit(1)
 
     logger.info('Finding code-review trailers for %s commits...', len(patches))
-    bbox = b4.LoreMailbox()
+    bbox = b4.LoreMailbox(use_reply_to_lists=use_reply_to_lists)
     for commit, msg in patches:
         if commit:
             msg['Message-Id'] = f'<{commit}>'
@@ -1420,7 +1424,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     def ensure_list_bbox() -> Optional[b4.LoreMailbox]:
         nonlocal list_bbox
         if list_bbox is None and list_msgs:
-            lb = b4.LoreMailbox()
+            lb = b4.LoreMailbox(use_reply_to_lists=use_reply_to_lists)
             for msg in list_msgs:
                 lb.add_message(msg)
             list_bbox = lb
