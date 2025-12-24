@@ -1424,15 +1424,25 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
         
         logger.info('Found %s Message-ID(s) to fetch from lore', len(msgids_to_fetch))
         
-        # Fetch each message thread from lore
-        for mid in msgids_to_fetch:
-            logger.info('Fetching thread for Message-ID: %s', mid)
-            if b4.can_network:
-                tmsgs = b4.get_pi_thread_by_msgid(mid, nocache=cmdargs.nocache)
-                if tmsgs:
-                    list_msgs += tmsgs
-                else:
-                    logger.warning('WARNING: Could not fetch thread for Message-ID: %s', mid)
+        # If using local mbox, retrieve from there instead of fetching from lore
+        if cmdargs.localmbox:
+            try:
+                msgid, tmsgs = b4.retrieve_messages(cmdargs)
+            except LookupError as ex:
+                logger.critical('CRITICAL: %s', ex)
+                sys.exit(1)
+            if tmsgs is not None:
+                list_msgs += tmsgs
+        else:
+            # Fetch each message thread from lore
+            for mid in msgids_to_fetch:
+                logger.info('Fetching thread for Message-ID: %s', mid)
+                if b4.can_network:
+                    tmsgs = b4.get_pi_thread_by_msgid(mid, nocache=cmdargs.nocache)
+                    if tmsgs:
+                        list_msgs += tmsgs
+                    else:
+                        logger.warning('WARNING: Could not fetch thread for Message-ID: %s', mid)
     
     elif tracking and b4.can_network:
         changeid = tracking['series'].get('change-id')
@@ -1456,23 +1466,31 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     mismatches: Set[Tuple[str, str, str, str]] = set()
 
     if cmdargs.by_message_id:
+        lore_bbox = b4.LoreMailbox()
         for msg in list_msgs:
-            email_msgid = b4.LoreMessage.get_clean_msgid(msg)
-            if email_msgid not in by_msgid:
-                logger.debug(
-                    'Skipping message-id %s: not found in commit messages', email_msgid
-                )
-                continue
-            llmsg = b4.LoreMessage(msg)
-            ltrailers, lmismatches = llmsg.get_trailers(sloppy=cmdargs.sloppytrailers)
-            for ltr in lmismatches:
-                mismatches.add((ltr.name, ltr.value, llmsg.fromname, llmsg.fromemail))
-            commit = by_msgid[email_msgid]
-            lmsg = commit_map[commit]
-            logger.debug(
-                'Adding %s to %s', [x.as_string() for x in ltrailers], lmsg.msgid
-            )
-            lmsg.followup_trailers += ltrailers
+            lore_bbox.add_message(msg)
+
+        lore_series = lore_bbox.get_series(
+            sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True
+        )
+        if lore_series:
+            for lore_patch in lore_series.patches:
+                if lore_patch is None:
+                    continue
+                patch_msgid = b4.LoreMessage.get_clean_msgid(lore_patch.msg)
+                if patch_msgid in by_msgid:
+                    commit = by_msgid[patch_msgid]
+                    lmsg = commit_map[commit]
+                    if lore_patch.followup_trailers:
+                        logger.debug(
+                            'Found %d follow-up trailers for Message-ID: %s',
+                            len(lore_patch.followup_trailers),
+                            patch_msgid,
+                        )
+                        lmsg.followup_trailers += lore_patch.followup_trailers
+
+            if lore_series.trailer_mismatches:
+                mismatches.update(lore_series.trailer_mismatches)
     else:
         patchid_map = b4.map_codereview_trailers(list_msgs)
         for patchid, llmsgs in patchid_map.items():
