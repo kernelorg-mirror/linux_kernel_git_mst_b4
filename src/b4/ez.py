@@ -1619,18 +1619,7 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         commit = by_msgid[patch_msgid]
                         commit_to_lore_msgid[commit] = patch_msgid
         else:
-            # When not using -b, use patchid_map to match
-            if patchid_map:
-                for patchid, llmsgs in patchid_map.items():
-                    if patchid in by_patchid:
-                        commit = by_patchid[patchid]
-                        # Get the Message-ID from the first lore message for this patch
-                        if llmsgs:
-                            lore_msgid = b4.LoreMessage.get_clean_msgid(llmsgs[0].msg)
-                            if lore_msgid:
-                                commit_to_lore_msgid[commit] = lore_msgid
-                                lore_msgid_to_patchid[lore_msgid] = patchid
-            # Also check list_msgs for any commits not yet mapped
+            # When not using -b, get Message-IDs from list_msgs first (original patches)
             if list_msgs:
                 temp_bbox = ensure_list_bbox()
                 if temp_bbox:
@@ -1644,9 +1633,6 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         patchid = temp_patch.git_patch_id
                         if patchid in by_patchid:
                             commit = by_patchid[patchid]
-                            # Skip if already mapped from patchid_map
-                            if commit in commit_to_lore_msgid:
-                                continue
                             lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
