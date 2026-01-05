@@ -1,0 +1,131 @@
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH 0/2] Test series for correct Message-ID source
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test.author@example.org>
+Date: Tue, 25 Oct 2022 13:38:41 -0400
+Message-Id: <20221025-correctmsgid-v1-0-abc123@example.org>
+To: list@example.org
+
+Test patches to verify correct Message-ID source.
+Each patch has a follow-up reply with a DIFFERENT Message-ID.
+Without fix: Message-ID comes from follow-up (reviewer-reply-N@example.org).
+With fix: Message-ID comes from original patch (20221025-correctmsgid-v1-N-abc123@example.org).
+
+Signed-off-by: Test Author <test.author@example.org>
+
+---
+Test Author (2):
+      First patch
+      Second patch
+
+ file1.txt | 2 ++
+ file2.txt | 2 ++
+ 2 files changed, 4 insertions(+)
+---
+base-commit: f435c12df7c0ecf20ab8937859e63cddffacabb4
+change-id: 20221025-correctmsgid-abc123
+
+Best regards,
+--
+Test Author <test.author@example.org>
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Test Author <test.author@example.org>
+Date: Tue, 25 Oct 2022 13:38:42 -0400
+Subject: [PATCH 1/2] First patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20221025-correctmsgid-v1-1-abc123@example.org>
+References: <20221025-correctmsgid-v1-0-abc123@example.org>
+In-Reply-To: <20221025-correctmsgid-v1-0-abc123@example.org>
+To: list@example.org
+
+This is the first patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file1.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file1.txt b/file1.txt
+index b352682..936a0c8 100644
+--- a/file1.txt
++++ b/file1.txt
+@@ -1,3 +1,5 @@
+ This is file 1.
+ It has a single line.
+ This is a second line I added.
++First patch line 1
++First patch line 2
+
+--
+b4 0.11.0-dev-58177
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Reviewer One <reviewer@example.org>
+Date: Tue, 25 Oct 2022 15:00:00 -0400
+Subject: Re: [PATCH 1/2] First patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <reviewer-reply-1@example.org>
+References: <20221025-correctmsgid-v1-0-abc123@example.org> <20221025-correctmsgid-v1-1-abc123@example.org>
+In-Reply-To: <20221025-correctmsgid-v1-1-abc123@example.org>
+To: Test Author <test.author@example.org>
+Cc: list@example.org
+
+Looks good to me!
+
+Reviewed-by: Reviewer One <reviewer@example.org>
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Test Author <test.author@example.org>
+Date: Tue, 25 Oct 2022 13:38:43 -0400
+Subject: [PATCH 2/2] Second patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20221025-correctmsgid-v1-2-abc123@example.org>
+References: <20221025-correctmsgid-v1-0-abc123@example.org>
+In-Reply-To: <20221025-correctmsgid-v1-0-abc123@example.org>
+To: list@example.org
+
+This is the second patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file2.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file2.txt b/file2.txt
+index d5a0124..3eac351 100644
+--- a/file2.txt
++++ b/file2.txt
+@@ -1,2 +1,4 @@
+ This is file 2.
+ This is a new line in file 2.
++Second patch line 1
++Second patch line 2
+
+--
+b4 0.11.0-dev-58177
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Reviewer Two <reviewer2@example.org>
+Date: Tue, 25 Oct 2022 16:00:00 -0400
+Subject: Re: [PATCH 2/2] Second patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <reviewer-reply-2@example.org>
+References: <20221025-correctmsgid-v1-0-abc123@example.org> <20221025-correctmsgid-v1-2-abc123@example.org>
+In-Reply-To: <20221025-correctmsgid-v1-2-abc123@example.org>
+To: Test Author <test.author@example.org>
+Cc: list@example.org
+
+LGTM!
+
+Reviewed-by: Reviewer Two <reviewer2@example.org>

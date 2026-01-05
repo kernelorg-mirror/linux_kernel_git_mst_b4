@@ -168,6 +168,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-partial-followups-msgid',
             {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
         ),
+        # Test -i uses original patch Message-ID, not follow-up reply Message-ID
+        (
+            'trailers-followup-correct-msgid',
+            None,
+            None,
+            ['-i'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-followup-correct-msgid',
+            {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
+        ),
     ],
 )
 def test_trailers(
