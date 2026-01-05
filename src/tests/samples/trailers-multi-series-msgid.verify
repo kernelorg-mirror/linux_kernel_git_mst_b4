@@ -1,0 +1,16 @@
+test.author@example.org
+Second patch
+This is the second patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+Message-ID: <20220801-multiseries-v2-2-bbb@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---
+test.author@example.org
+First patch
+This is the first patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+Message-ID: <20220801-multiseries-v2-1-bbb@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---

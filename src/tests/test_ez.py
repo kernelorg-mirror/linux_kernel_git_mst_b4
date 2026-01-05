@@ -178,6 +178,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-followup-correct-msgid',
             {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
         ),
+        # Test -i with multi-series mbox: Message-IDs from ALL series should be checked
+        (
+            'trailers-multi-series-msgid',
+            'trailers-multi-series-msgid-v2only',
+            None,
+            ['-i'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-multi-series-msgid',
+            {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
+        ),
     ],
 )
 def test_trailers(

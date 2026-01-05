@@ -1,0 +1,123 @@
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH v2 0/2] Test series v2 (complete, matching)
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test.author@example.org>
+Date: Mon, 01 Aug 2022 10:00:00 -0400
+Message-Id: <20220801-multiseries-v2-0-bbb@example.org>
+To: list@example.org
+
+Test series v2 - complete series, patches match local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+
+---
+Test Author (2):
+      First patch
+      Second patch
+
+ file1.txt | 2 ++
+ file2.txt | 2 ++
+ 2 files changed, 4 insertions(+)
+---
+base-commit: f435c12df7c0ecf20ab8937859e63cddffacabb4
+
+Best regards,
+--
+Test Author <test.author@example.org>
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Test Author <test.author@example.org>
+Date: Mon, 01 Aug 2022 10:00:01 -0400
+Subject: [PATCH v2 1/2] First patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20220801-multiseries-v2-1-bbb@example.org>
+References: <20220801-multiseries-v2-0-bbb@example.org>
+In-Reply-To: <20220801-multiseries-v2-0-bbb@example.org>
+To: list@example.org
+
+This is the first patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file1.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file1.txt b/file1.txt
+index b352682..936a0c8 100644
+--- a/file1.txt
++++ b/file1.txt
+@@ -1,3 +1,5 @@
+ This is file 1.
+ It has a single line.
+ This is a second line I added.
++First patch line 1
++First patch line 2
+
+--
+b4 0.11.0-dev
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+From: Test Author <test.author@example.org>
+Date: Mon, 01 Aug 2022 10:00:02 -0400
+Subject: [PATCH v2 2/2] Second patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20220801-multiseries-v2-2-bbb@example.org>
+References: <20220801-multiseries-v2-0-bbb@example.org>
+In-Reply-To: <20220801-multiseries-v2-0-bbb@example.org>
+To: list@example.org
+
+This is the second patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file2.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file2.txt b/file2.txt
+index d5a0124..3eac351 100644
+--- a/file2.txt
++++ b/file2.txt
+@@ -1,2 +1,4 @@
+ This is file 2.
+ This is a new line in file 2.
++Second patch line 1
++Second patch line 2
+
+--
+b4 0.11.0-dev
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH 1/1] Standalone patch (newer date, creates v1, non-matching)
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Other Author <other.author@example.org>
+Date: Tue, 02 Aug 2022 10:00:00 -0400
+Message-Id: <20220802-standalone-v1-1-ccc@example.org>
+To: list@example.org
+
+This standalone patch has a newer date and creates a v1 series entry.
+get_series() will return this as "latest", but it has no matching patch-ids.
+
+Signed-off-by: Other Author <other.author@example.org>
+---
+ other.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/other.txt b/other.txt
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/other.txt
+@@ -0,0 +1,2 @@
++Standalone content line 1
++Standalone content line 2
+
+--
+b4 0.11.0-dev
