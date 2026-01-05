@@ -158,6 +158,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-add-msgid-no-followups',
             {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
         ),
+        # Test -i with partial follow-ups: patches without follow-up replies should still get Message-ID
+        (
+            'trailers-partial-followups-msgid',
+            None,
+            None,
+            ['-i'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-partial-followups-msgid',
+            {'shazam-am-flags': '--signoff', 'linktrailermask': 'Message-ID: <%s>'},
+        ),
     ],
 )
 def test_trailers(

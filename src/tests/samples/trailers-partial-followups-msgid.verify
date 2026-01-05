@@ -1,0 +1,18 @@
+test.author@example.org
+Second patch
+This is the second patch - content matches local commits.
+This patch has NO follow-up reply, so it tests the elif->if fix.
+
+Signed-off-by: Test Author <test.author@example.org>
+Message-ID: <20221025-partial-v1-2-abc123@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---
+test.author@example.org
+First patch
+This is the first patch - content matches local commits.
+
+Signed-off-by: Test Author <test.author@example.org>
+Message-ID: <20221025-partial-v1-1-abc123@example.org>
+Reviewed-by: Reviewer One <reviewer@example.org>
+Signed-off-by: Test Override <test-override@example.com>
+---
