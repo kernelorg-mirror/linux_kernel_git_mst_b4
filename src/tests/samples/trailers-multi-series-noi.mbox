@@ -1,0 +1,82 @@
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH v1 1/1] Multi-series test patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test.author@example.org>
+Date: Mon, 01 Aug 2022 09:00:00 -0400
+Message-Id: <20220801-multiseries-v1-1-aaa@example.org>
+To: list@example.org
+
+This is a test patch with follow-up trailers on v1.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file1.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file1.txt b/file1.txt
+index b352682..936a0c8 100644
+--- a/file1.txt
++++ b/file1.txt
+@@ -1,3 +1,5 @@
+ This is file 1.
+ It has a single line.
+ This is a second line I added.
++First patch line 1
++First patch line 2
+
+--
+b4 0.11.0-dev
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: Re: [PATCH v1 1/1] Multi-series test patch
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Reviewer Person <reviewer@example.org>
+Date: Mon, 01 Aug 2022 12:00:00 -0400
+Message-Id: <reply-to-v1-1@example.org>
+In-Reply-To: <20220801-multiseries-v1-1-aaa@example.org>
+References: <20220801-multiseries-v1-1-aaa@example.org>
+To: list@example.org
+
+On Mon, Aug 01, 2022 at 09:00:00AM -0400, Test Author wrote:
+> This is a test patch with follow-up trailers on v1.
+
+Looks good to me!
+
+Reviewed-by: Reviewer Person <reviewer@example.org>
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH v2 1/1] Multi-series test patch (same content, newer)
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test.author@example.org>
+Date: Tue, 02 Aug 2022 10:00:00 -0400
+Message-Id: <20220802-multiseries-v2-1-bbb@example.org>
+To: list@example.org
+
+This is a test patch with same content as v1 but sent later.
+The v1 had a Reviewed-by follow-up that should be picked up.
+
+Signed-off-by: Test Author <test.author@example.org>
+---
+ file1.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/file1.txt b/file1.txt
+index b352682..936a0c8 100644
+--- a/file1.txt
++++ b/file1.txt
+@@ -1,3 +1,5 @@
+ This is file 1.
+ It has a single line.
+ This is a second line I added.
++First patch line 1
++First patch line 2
+
+--
+b4 0.11.0-dev
+

@@ -1,0 +1,8 @@
+test.author@example.org
+Multi-series test patch
+This is a test patch with same content as v1 but sent later.
+The v1 had a Reviewed-by follow-up that should be picked up.
+
+Signed-off-by: Test Author <test.author@example.org>
+Reviewed-by: Reviewer Person <reviewer@example.org>
+---

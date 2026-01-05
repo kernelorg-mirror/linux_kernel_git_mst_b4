@@ -198,6 +198,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-thread-with-followups-extratrailers',
             {'shazam-am-flags': '--signoff'},
         ),
+        # Test multi-series mbox WITHOUT -i flag: trailers from ALL series should be collected
+        (
+            'trailers-multi-series-noi',
+            'trailers-multi-series-noi',
+            None,
+            [],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~1..'],
+            'trailers-multi-series-noi',
+            {'shazam-am-flags': '--signoff'},
+        ),
     ],
 )
 def test_trailers(
