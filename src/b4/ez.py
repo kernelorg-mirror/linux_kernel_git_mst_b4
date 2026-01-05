@@ -1630,9 +1630,8 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
                                 lore_msgid_to_patchid[lore_msgid] = patchid
-            elif list_msgs:
-                # If patchid_map wasn't created (e.g., when codereview_trailers=False),
-                # we need to build it from list_msgs to get the Message-IDs
+            # Also check list_msgs for any commits not yet mapped
+            if list_msgs:
                 temp_bbox = ensure_list_bbox()
                 if temp_bbox:
                     temp_series = temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
@@ -1645,6 +1644,9 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         patchid = temp_patch.git_patch_id
                         if patchid in by_patchid:
                             commit = by_patchid[patchid]
+                            # Skip if already mapped from patchid_map
+                            if commit in commit_to_lore_msgid:
+                                continue
                             lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
                             if lore_msgid:
                                 commit_to_lore_msgid[commit] = lore_msgid
