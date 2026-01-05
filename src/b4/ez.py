@@ -1620,23 +1620,27 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                         commit_to_lore_msgid[commit] = patch_msgid
         else:
             # When not using -b, get Message-IDs from list_msgs first (original patches)
+            # We need to iterate through ALL series because commits may come from different
+            # email threads with different series versions
             if list_msgs:
                 temp_bbox = ensure_list_bbox()
                 if temp_bbox:
-                    temp_series = temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
-                else:
-                    temp_series = None
-                if temp_series:
-                    for temp_patch in temp_series.patches:
-                        if temp_patch is None or temp_patch.git_patch_id is None:
-                            continue
-                        patchid = temp_patch.git_patch_id
-                        if patchid in by_patchid:
-                            commit = by_patchid[patchid]
-                            lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
-                            if lore_msgid:
-                                commit_to_lore_msgid[commit] = lore_msgid
-                                lore_msgid_to_patchid[lore_msgid] = patchid
+                    # Call get_series once to ensure codereview trailers are loaded
+                    temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
+                    # Iterate through all series to find matching patches
+                    for temp_series in temp_bbox.series.values():
+                        for temp_patch in temp_series.patches:
+                            if temp_patch is None or temp_patch.git_patch_id is None:
+                                continue
+                            patchid = temp_patch.git_patch_id
+                            if patchid in by_patchid:
+                                commit = by_patchid[patchid]
+                                # Only add if not already mapped (prefer first match)
+                                if commit not in commit_to_lore_msgid:
+                                    lore_msgid = b4.LoreMessage.get_clean_msgid(temp_patch.msg)
+                                    if lore_msgid:
+                                        commit_to_lore_msgid[commit] = lore_msgid
+                                        lore_msgid_to_patchid[lore_msgid] = patchid
 
     updates: Dict[str, List[b4.LoreTrailer]] = dict()
     for lmsg in lser.patches[1:]:
