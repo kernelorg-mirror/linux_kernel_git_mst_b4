@@ -118,6 +118,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-by-link-format-ref',
             None,
         ),
+        # Test -b flag with commits from multiple series
+        (
+            'trailers-multi-series-b',
+            'trailers-multi-series-b',
+            None,
+            ['-b'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~2..'],
+            'trailers-multi-series-b',
+            None,
+        ),
     ],
 )
 def test_trailers(

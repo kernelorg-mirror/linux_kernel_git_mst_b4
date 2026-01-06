@@ -1,0 +1,84 @@
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH v1 1/1] First patch from v1
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test@example.com>
+Date: Mon, 01 Aug 2022 09:00:00 -0400
+Message-Id: <v1-patch-1@example.com>
+To: list@example.org
+
+Signed-off-by: Test Author <test@example.com>
+---
+ lipsum.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/lipsum.txt b/lipsum.txt
+index d8f8dc5..aad827e 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -10,3 +10,4 @@ amet condimentum. Suspendisse vitae diam sem. Donec ligula tellus, scelerisque
+ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
++First patch content
+
+--
+b4 0.11.0-dev
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: Re: [PATCH v1 1/1] First patch from v1
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Reviewer One <reviewer1@example.org>
+Date: Mon, 01 Aug 2022 12:00:00 -0400
+Message-Id: <reply-to-v1@example.org>
+In-Reply-To: <v1-patch-1@example.com>
+References: <v1-patch-1@example.com>
+To: list@example.org
+
+Reviewed-by: Reviewer One <reviewer1@example.org>
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: [PATCH v3 1/1] Second patch from v3
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Test Author <test@example.com>
+Date: Wed, 03 Aug 2022 09:00:00 -0400
+Message-Id: <v3-patch-1@example.com>
+To: list@example.org
+
+Signed-off-by: Test Author <test@example.com>
+---
+ lipsum.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/lipsum.txt b/lipsum.txt
+index aad827e..b5c9123 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -11,3 +11,4 @@ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
+ First patch content
++Second patch content
+
+--
+b4 0.11.0-dev
+
+From mboxrd@git Thu Jan  1 00:00:00 1970
+Subject: Re: [PATCH v3 1/1] Second patch from v3
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+From: Reviewer Two <reviewer2@example.org>
+Date: Wed, 03 Aug 2022 12:00:00 -0400
+Message-Id: <reply-to-v3@example.org>
+In-Reply-To: <v3-patch-1@example.com>
+References: <v3-patch-1@example.com>
+To: list@example.org
+
+Acked-by: Reviewer Two <reviewer2@example.org>
+

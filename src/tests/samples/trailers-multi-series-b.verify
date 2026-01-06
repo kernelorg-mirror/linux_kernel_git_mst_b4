@@ -1,0 +1,12 @@
+test@example.com
+Second patch from v3
+Signed-off-by: Test Author <test@example.com>
+Message-ID: <v3-patch-1@example.com>
+Acked-by: Reviewer Two <reviewer2@example.org>
+---
+test@example.com
+First patch from v1
+Signed-off-by: Test Author <test@example.com>
+Message-ID: <v1-patch-1@example.com>
+Reviewed-by: Reviewer One <reviewer1@example.org>
+---
