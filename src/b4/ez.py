@@ -1511,39 +1511,40 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     mismatches: Set[Tuple[str, str, str, str]] = set()
 
     if cmdargs.by_message_id:
-        lore_bbox = b4.LoreMailbox()
-        for msg in list_msgs:
-            lore_bbox.add_message(msg)
+        lore_bbox = ensure_list_bbox()
+        if lore_bbox:
+            for revision in lore_bbox.series.keys():
+                lser = lore_bbox.get_series(
+                    revision=revision,
+                    sloppytrailers=cmdargs.sloppytrailers,
+                    codereview_trailers=True,
+                )
+                if lser and lser.trailer_mismatches:
+                    mismatches.update(lser.trailer_mismatches)
 
-        lore_series = lore_bbox.get_series(
-            sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True
-        )
-        if lore_series:
-            for lore_patch in lore_series.patches:
+            for patch_msgid, commit in by_msgid.items():
+                lore_patch = lore_bbox.get_by_msgid(patch_msgid)
                 if lore_patch is None:
                     continue
-                patch_msgid = b4.LoreMessage.get_clean_msgid(lore_patch.msg)
-                if patch_msgid in by_msgid:
-                    commit = by_msgid[patch_msgid]
-                    lmsg = commit_map[commit]
-                    if lore_patch.git_patch_id:
-                        lore_msgid_to_patchid[patch_msgid] = lore_patch.git_patch_id
-                    # Verify patch IDs match before applying trailers
-                    if lore_patch.git_patch_id and lmsg.git_patch_id:
-                        if lore_patch.git_patch_id != lmsg.git_patch_id:
-                            logger.warning('WARNING: patch-id mismatch for Message-ID %s', patch_msgid)
-                            logger.warning('         Commit has been modified since posting, skipping trailers')
-                            continue
-                    if lore_patch.followup_trailers:
-                        logger.debug(
-                            'Found %d follow-up trailers for Message-ID: %s',
-                            len(lore_patch.followup_trailers),
-                            patch_msgid,
+                lmsg = commit_map[commit]
+                if lore_patch.git_patch_id:
+                    lore_msgid_to_patchid[patch_msgid] = lore_patch.git_patch_id
+                if lore_patch.git_patch_id and lmsg.git_patch_id:
+                    if lore_patch.git_patch_id != lmsg.git_patch_id:
+                        logger.warning(
+                            'WARNING: patch-id mismatch for Message-ID %s', patch_msgid
                         )
-                        lmsg.followup_trailers += lore_patch.followup_trailers
-
-            if lore_series.trailer_mismatches:
-                mismatches.update(lore_series.trailer_mismatches)
+                        logger.warning(
+                            '         Commit has been modified since posting, skipping trailers'
+                        )
+                        continue
+                if lore_patch.followup_trailers:
+                    logger.debug(
+                        'Found %d follow-up trailers for Message-ID: %s',
+                        len(lore_patch.followup_trailers),
+                        patch_msgid,
+                    )
+                    lmsg.followup_trailers += lore_patch.followup_trailers
     else:
         patchid_map = b4.map_codereview_trailers(list_msgs)
         for patchid, llmsgs in patchid_map.items():
