@@ -1631,11 +1631,11 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             elif list_msgs:
                 # If patchid_map wasn't created (e.g., when codereview_trailers=False),
                 # we need to build it from list_msgs to get the Message-IDs
-                # Parse the messages into a LoreMailbox to get patch-ids
-                temp_bbox = b4.LoreMailbox()
-                for msg in list_msgs:
-                    temp_bbox.add_message(msg)
-                temp_series = temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
+                temp_bbox = ensure_list_bbox()
+                if temp_bbox:
+                    temp_series = temp_bbox.get_series(sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True)
+                else:
+                    temp_series = None
                 if temp_series:
                     for temp_patch in temp_series.patches:
                         if temp_patch is None or temp_patch.git_patch_id is None:
