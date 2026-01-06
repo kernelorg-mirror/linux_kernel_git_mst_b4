@@ -1401,7 +1401,17 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             commit_map[lmsg.msgid] = lmsg
 
     list_msgs = list()
-    
+    list_bbox: Optional[b4.LoreMailbox] = None
+
+    def ensure_list_bbox() -> Optional[b4.LoreMailbox]:
+        nonlocal list_bbox
+        if list_bbox is None and list_msgs:
+            lb = b4.LoreMailbox()
+            for msg in list_msgs:
+                lb.add_message(msg)
+            list_bbox = lb
+        return list_bbox
+
     # If -b/--by-message-id is set, extract Message-IDs from commits and fetch those threads
     if cmdargs.by_message_id:
         logger.info('Extracting Message-ID trailers from commits...')
