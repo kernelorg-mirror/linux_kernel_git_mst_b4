@@ -1,0 +1,80 @@
+From foo@z Thu Jan  1 00:00:00 1970
+From: Original Author <original@example.com>
+Subject: [PATCH v1] Original patch on the list
+To: Test List <list@example.com>
+Date: Mon, 20 Nov 2023 10:00:00 -0400
+Message-Id: <v1-patch-msgid@example.com>
+
+This is v1 of the patch posted to the list.
+
+Signed-off-by: Original Author <original@example.com>
+---
+
+diff --git a/lipsum.txt b/lipsum.txt
+index d8f8dc5..1111111 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -10,3 +10,4 @@ amet condimentum. Suspendisse vitae diam sem. Donec ligula tellus, scelerisque
+ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
++v1 content
+
+--
+2.test
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: Reviewer V1 <v1-reviewer@example.com>
+Subject: Re: [PATCH v1] Original patch on the list
+Date: Mon, 20 Nov 2023 11:00:00 -0400
+Message-Id: <followup-v1@example.com>
+In-Reply-To: <v1-patch-msgid@example.com>
+References: <v1-patch-msgid@example.com>
+
+Reviewed v1!
+
+Reviewed-by: Reviewer V1 <v1-reviewer@example.com>
+
+--
+V1 Reviewer
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: Original Author <original@example.com>
+Subject: [PATCH v2] Original patch on the list
+To: Test List <list@example.com>
+Date: Tue, 21 Nov 2023 10:00:00 -0400
+Message-Id: <v2-patch-msgid@example.com>
+
+This is v2 of the patch posted to the list.
+
+Signed-off-by: Original Author <original@example.com>
+---
+
+diff --git a/lipsum.txt b/lipsum.txt
+index d8f8dc5..2222222 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -10,3 +10,4 @@ amet condimentum. Suspendisse vitae diam sem. Donec ligula tellus, scelerisque
+ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
++v2 content
+
+--
+2.test
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: Reviewer V2 <v2-reviewer@example.com>
+Subject: Re: [PATCH v2] Original patch on the list
+Date: Tue, 21 Nov 2023 11:00:00 -0400
+Message-Id: <followup-v2@example.com>
+In-Reply-To: <v2-patch-msgid@example.com>
+References: <v2-patch-msgid@example.com>
+
+Reviewed v2!
+
+Acked-by: Reviewer V2 <v2-reviewer@example.com>
+
+--
+V2 Reviewer
+

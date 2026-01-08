@@ -1491,13 +1491,21 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
             if tmsgs is not None:
                 list_msgs += tmsgs
         else:
-            # Fetch each message thread from lore
+            # Fetch each message thread from lore, avoiding redundant fetches
+            fetched_msgids: Set[str] = set()
             for mid in msgids_to_fetch:
+                if mid in fetched_msgids:
+                    logger.debug('Skipping Message-ID %s: already in a fetched thread', mid)
+                    continue
                 logger.info('Fetching thread for Message-ID: %s', mid)
                 if b4.can_network:
                     tmsgs = b4.get_pi_thread_by_msgid(mid, nocache=cmdargs.nocache)
                     if tmsgs:
                         list_msgs += tmsgs
+                        for tmsg in tmsgs:
+                            tmsgid = b4.LoreMessage.get_clean_msgid(tmsg)
+                            if tmsgid:
+                                fetched_msgids.add(tmsgid)
                     else:
                         logger.warning('WARNING: Could not fetch thread for Message-ID: %s', mid)
 
@@ -1537,14 +1545,11 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
     if cmdargs.by_message_id:
         lore_bbox = ensure_list_bbox()
         if lore_bbox:
-            for revision in lore_bbox.series.keys():
-                lser = lore_bbox.get_series(
-                    revision=revision,
-                    sloppytrailers=cmdargs.sloppytrailers,
-                    codereview_trailers=True,
-                )
-                if lser and lser.trailer_mismatches:
-                    mismatches.update(lser.trailer_mismatches)
+            lser = lore_bbox.get_series(
+                sloppytrailers=cmdargs.sloppytrailers, codereview_trailers=True
+            )
+            if lser and lser.trailer_mismatches:
+                mismatches.update(lser.trailer_mismatches)
 
             for patch_msgid, commit in by_msgid.items():
                 lore_patch = lore_bbox.get_by_msgid(patch_msgid)
@@ -1553,15 +1558,6 @@ def update_trailers(cmdargs: argparse.Namespace) -> None:
                 lmsg = commit_map[commit]
                 if lore_patch.git_patch_id:
                     lore_msgid_to_patchid[patch_msgid] = lore_patch.git_patch_id
-                if lore_patch.git_patch_id and lmsg.git_patch_id:
-                    if lore_patch.git_patch_id != lmsg.git_patch_id:
-                        logger.warning(
-                            'WARNING: patch-id mismatch for Message-ID %s', patch_msgid
-                        )
-                        logger.warning(
-                            '         Commit has been modified since posting, skipping trailers'
-                        )
-                        continue
                 if lore_patch.followup_trailers:
                     logger.debug(
                         'Found %d follow-up trailers for Message-ID: %s',

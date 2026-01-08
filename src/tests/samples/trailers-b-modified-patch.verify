@@ -1,0 +1,10 @@
+test@example.com
+Original patch on the list
+This is the LOCAL version - modified after v2 was posted.
+Content differs from v2, but Message-ID points to v2.
+Should get v2's Acked-by, but NOT v1's Reviewed-by.
+
+Signed-off-by: Original Author <original@example.com>
+Message-ID: <v2-patch-msgid@example.com>
+Acked-by: Reviewer V2 <v2-reviewer@example.com>
+---
