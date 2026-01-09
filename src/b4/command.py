@@ -1118,6 +1118,13 @@ def setup_parser() -> argparse.ArgumentParser:
         help='Send a cover letter even for single-patch series',
     )
     sp_send.add_argument(
+        '--no-remove-message-id',
+        dest='keep_msgid',
+        action='store_true',
+        default=False,
+        help='Do not remove Message-ID trailers from patches (by default they are stripped)',
+    )
+    sp_send.add_argument(
         '--use-web-endpoint',
         dest='send_web',
         action='store_true',

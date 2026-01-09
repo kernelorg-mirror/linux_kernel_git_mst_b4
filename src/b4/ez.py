@@ -2422,6 +2422,43 @@ def check(cmdargs: argparse.Namespace) -> None:
     store_preflight_check('check')
 
 
+def strip_msgid_trailers(patches: List[Tuple[str, EmailMessage]]) -> None:
+    """Remove Message-ID trailers from patch bodies (modifies in place)."""
+    for commit, msg in patches:
+        if not msg:
+            continue
+        body, charset = b4.LoreMessage.get_payload(msg)
+        if not body:
+            continue
+        parts = b4.LoreMessage.get_body_parts(body)
+        # parts: (githeaders, message, trailers, basement, signature)
+        trailers = parts[2]
+        if not trailers:
+            continue
+        # Find and remove Message-ID trailers
+        removed = False
+        for trailer in list(trailers):
+            if trailer.lname == 'message-id':
+                trailers.remove(trailer)
+                removed = True
+                logger.debug('Stripped Message-ID trailer from %s', commit[:12] if commit else 'cover')
+        if removed:
+            # Reconstruct body without the Message-ID trailer(s)
+            new_body_parts = []
+            if parts[0]:  # githeaders
+                new_body_parts.append('\n'.join([t.as_string() for t in parts[0]]))
+            if parts[1]:  # message
+                new_body_parts.append(parts[1])
+            if trailers:  # remaining trailers
+                new_body_parts.append('\n'.join([t.as_string() for t in trailers]))
+            new_body = '\n\n'.join(new_body_parts)
+            if parts[3]:  # basement
+                new_body += '\n---\n' + parts[3]
+            if parts[4]:  # signature
+                new_body += '\n-- \n' + parts[4]
+            msg.set_payload(new_body, charset=charset)
+
+
 def cmd_send(cmdargs: argparse.Namespace) -> None:
     if cmdargs.auth_new:
         auth_new()
@@ -2500,6 +2537,10 @@ def cmd_send(cmdargs: argparse.Namespace) -> None:
             sys.exit(1)
 
         logger.info('Converted the branch to %s messages', len(patches))
+
+    # Strip Message-ID trailers by default (they're stale in new versions)
+    if not getattr(cmdargs, 'keep_msgid', False):
+        strip_msgid_trailers(patches)
 
     usercfg = b4.get_user_config()
     myemail = str(usercfg.get('email', ''))
