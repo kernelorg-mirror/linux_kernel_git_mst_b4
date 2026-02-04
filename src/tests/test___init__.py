@@ -337,6 +337,24 @@ def test_extra_trailers_chained(sampledir: str, tmp_path: pathlib.Path) -> None:
         assert ifh.getvalue().decode() == fh.read()
 
 
+def test_extra_trailers_with_cover_no_duplicates(sampledir: str, tmp_path: pathlib.Path) -> None:
+    lmbx = b4.LoreMailbox()
+    for msg in b4.get_msgs_from_mailbox_or_maildir(f'{sampledir}/trailers-followup-with-cover.mbox'):
+        lmbx.add_message(msg)
+
+    extratrailers_file = f'{sampledir}/trailers-followup-single-extratrailers.txt'
+    b4.mbox.apply_extra_trailers(lmbx, extratrailers_file)
+
+    lser = lmbx.get_series()
+    assert lser is not None
+    amsgs = lser.get_am_ready()
+
+    for amsg in amsgs:
+        body = amsg.get_payload()
+        trailer_count = body.count('Tested-by: CI Bot <ci@example.com>')
+        assert trailer_count == 1, f'Expected 1 occurrence of extra trailer, got {trailer_count}'
+
+
 @pytest.mark.parametrize(
     'hval,verify,tr',
     [
