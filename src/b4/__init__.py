@@ -447,11 +447,15 @@ class LoreMailbox:
                         # not change
                         if pmsg.git_patch_id:
                             self.trailer_map[pmsg.git_patch_id].append(fmsg)
-                    pmsg.followup_trailers += trailers
+                    for trailer in trailers:
+                        if trailer not in pmsg.followup_trailers:
+                            pmsg.followup_trailers.append(trailer)
                     break
                 if not pmsg.reply:
                     # Could be a cover letter
-                    pmsg.followup_trailers += trailers
+                    for trailer in trailers:
+                        if trailer not in pmsg.followup_trailers:
+                            pmsg.followup_trailers.append(trailer)
                     break
                 # TODO(https://github.com/astral-sh/ruff/pull/24458): remove this when ty understands conditional walrus.
                 nmsg = None
@@ -906,7 +910,9 @@ class LoreSeries:
         for lmsg in self.patches[1:]:
             if lmsg is None:
                 continue
-            lmsg.followup_trailers += trailers
+            for trailer in trailers:
+                if trailer not in lmsg.followup_trailers:
+                    lmsg.followup_trailers.append(trailer)
 
     def add_cover_trailers(self) -> None:
         if self.patches[0] and self.patches[0].followup_trailers:
