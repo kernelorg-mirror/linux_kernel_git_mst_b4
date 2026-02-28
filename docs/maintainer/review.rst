@@ -1105,13 +1105,19 @@ to use Claude Code with access to the repository::
 To use Gemini CLI instead::
 
     [b4]
-      review-agent-command = gemini --sandbox --allowed-tools 'Bash(git:*) Read Glob Grep Write(.git/b4-review/**) Edit(.git/b4-review/**)'
+      review-agent-command = gemini --yolo
       review-agent-prompt-path = .git/agent-reviewer.md
 
 To use OpenAI Codex CLI::
 
     [b4]
-      review-agent-command = codex --sandbox workspace-write
+      review-agent-command = codex exec --full-auto
+      review-agent-prompt-path = .git/agent-reviewer.md
+
+To use Cursor CLI::
+
+    [b4]
+      review-agent-command = cursor-agent --yolo
       review-agent-prompt-path = .git/agent-reviewer.md
 
 To use GitHub Copilot CLI::
@@ -1122,11 +1128,11 @@ To use GitHub Copilot CLI::
 
 .. note::
 
-   Only **Claude Code** and **OpenAI Codex CLI** have been directly
-   tested. The command-line examples for Gemini CLI and GitHub Copilot
-   CLI are best-effort suggestions. If you get another tool working
-   (or find corrections for the above), please send your findings to
-   tools@kernel.org.
+   **Claude Code**, **OpenAI Codex CLI**, **Cursor CLI**, and
+   **Gemini CLI** have been tested. The command-line example for
+   GitHub Copilot CLI is a best-effort suggestion. If you get another
+   tool working (or find corrections for the above), please send your
+   findings to tools@kernel.org.
 
 The command is run from the repository top-level directory. The prompt
 file should contain instructions telling the agent how to review patches
@@ -1134,6 +1140,44 @@ for your project. A sample prompt is included in
 ``misc/agent-reviewer.md`` in the b4 source tree — copy it into your
 repository and adapt it to your project's coding standards and review
 guidelines.
+
+Sandboxing the agent
+^^^^^^^^^^^^^^^^^^^^
+Since the agent reviews untrusted patches, a prompt-injection attack
+could trick it into running malicious commands. Two sandbox wrapper
+scripts are included in ``misc/``. Both create a temporary HOME
+containing only agent auth config (SSH keys, GPG keys, and cloud
+credentials are never exposed), make the repository read-only, and
+allow writes only to ``.git/b4-review/``.
+
+**bubblewrap** (recommended) -- ``misc/bwrap-review-agent.sh``
+replaces the real HOME entirely so credentials are invisible, not
+merely read-only::
+
+    [b4]
+      review-agent-command = misc/bwrap-review-agent.sh cursor-agent --yolo
+      review-agent-prompt-path = .git/agent-reviewer.md
+
+**firejail** -- ``misc/firejail-review-agent.sh`` makes the
+repository and real HOME read-only, with HOME env redirected to the
+sandbox copy. The real HOME is still visible (read-only), so this
+provides weaker isolation than bubblewrap::
+
+    [b4]
+      review-agent-command = misc/firejail-review-agent.sh cursor-agent --yolo
+      review-agent-prompt-path = .git/agent-reviewer.md
+
+Both wrappers are agent-agnostic -- they pass all arguments through
+to the sandboxed command. If the required tool is not installed, they
+fall back to running the agent without a sandbox.
+
+.. warning::
+
+   Do **not** use agents' built-in sandbox flags (e.g. ``gemini -s``,
+   ``codex --sandbox``) together with either wrapper. The agent's
+   sandbox creates a nested mount namespace that can override the
+   wrapper's read-only protections. Let the wrapper handle sandboxing
+   alone.
 
 .. _customising_theme:
 
