@@ -138,6 +138,16 @@ def prepdir_commit(gitdir: str) -> Generator[str, None, None]:
             'trailers-b-modified-patch',
             None,
         ),
+        # Test -b with same patch-id across versions
+        (
+            'trailers-b-same-patchid',
+            'trailers-b-same-patchid',
+            None,
+            ['-b'],
+            ['log', '--format=%ae%n%s%n%b---', 'HEAD~1..'],
+            'trailers-b-same-patchid',
+            None,
+        ),
         # Test -i/--add-message-id flag: commits without Message-ID trailers should get them from lore
         (
             'trailers-add-msgid-no-followups',

@@ -1,0 +1,80 @@
+From foo@z Thu Jan  1 00:00:00 1970
+From: Original Author <original@example.com>
+Subject: [PATCH v1] Test patch with specific content
+To: Test List <list@example.com>
+Date: Mon, 20 Nov 2023 10:00:00 -0400
+Message-Id: <v1-same-patchid@example.com>
+
+This is v1 of the patch.
+
+Signed-off-by: Original Author <original@example.com>
+---
+
+diff --git a/lipsum.txt b/lipsum.txt
+index d8f8dc5..aabbccd 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -10,3 +10,4 @@ amet condimentum. Suspendisse vitae diam sem. Donec ligula tellus, scelerisque
+ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
++same content in v1 and v2
+
+--
+2.test
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: V1 Reviewer <v1-reviewer@example.com>
+Subject: Re: [PATCH v1] Test patch with specific content
+Date: Mon, 20 Nov 2023 11:00:00 -0400
+Message-Id: <followup-v1-same@example.com>
+In-Reply-To: <v1-same-patchid@example.com>
+References: <v1-same-patchid@example.com>
+
+Looks good!
+
+Reviewed-by: V1 Reviewer <v1-reviewer@example.com>
+
+--
+V1 Reviewer
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: Original Author <original@example.com>
+Subject: [PATCH v2] Test patch with specific content
+To: Test List <list@example.com>
+Date: Tue, 21 Nov 2023 10:00:00 -0400
+Message-Id: <v2-same-patchid@example.com>
+
+This is v2 of the patch - same diff as v1 (only commit message changed).
+
+Signed-off-by: Original Author <original@example.com>
+---
+
+diff --git a/lipsum.txt b/lipsum.txt
+index d8f8dc5..aabbccd 100644
+--- a/lipsum.txt
++++ b/lipsum.txt
+@@ -10,3 +10,4 @@ amet condimentum. Suspendisse vitae diam sem. Donec ligula tellus, scelerisque
+ efficitur mauris non, euismod auctor urna. Morbi ac hendrerit erat. Phasellus
+ at mauris id dui malesuada porta ut et justo. Integer convallis quis ligula
+ vitae sollicitudin. Nulla sit amet tincidunt nulla, eget vestibulum massa.
++same content in v1 and v2
+
+--
+2.test
+
+From foo@z Thu Jan  1 00:00:00 1970
+From: V2 Reviewer <v2-reviewer@example.com>
+Subject: Re: [PATCH v2] Test patch with specific content
+Date: Tue, 21 Nov 2023 11:00:00 -0400
+Message-Id: <followup-v2-same@example.com>
+In-Reply-To: <v2-same-patchid@example.com>
+References: <v2-same-patchid@example.com>
+
+LGTM!
+
+Acked-by: V2 Reviewer <v2-reviewer@example.com>
+
+--
+V2 Reviewer
+

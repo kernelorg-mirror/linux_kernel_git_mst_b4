@@ -1,0 +1,12 @@
+test-override@example.com
+Test patch with specific content
+This is the LOCAL version - modified after v2 was posted.
+Content differs from v1/v2, but Message-ID points to v2.
+Should get v2's Acked-by via Message-ID, and v1's Reviewed-by via patch-id
+(because v1 and v2 have the same patch-id on lore).
+
+Signed-off-by: Original Author <original@example.com>
+Message-ID: <v2-same-patchid@example.com>
+Acked-by: V2 Reviewer <v2-reviewer@example.com>
+Reviewed-by: V1 Reviewer <v1-reviewer@example.com>
+---
