@@ -2115,6 +2115,7 @@ class ReviewApp(CheckRunnerMixin, App[None]):
 
         if not self._ensure_branch_checked_out():
             return
+        cmdargs += [f'Read the prompt from {prompt_path}']
 
         with self.suspend():
             logger.info('Running review agent: %s', ' '.join(cmdargs))
